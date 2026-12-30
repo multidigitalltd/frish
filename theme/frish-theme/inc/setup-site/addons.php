@@ -1,6 +1,7 @@
 <?php
 /**
- * Bring in the extras that the old site kept inside a script. Runs once, by itself.
+ * Bring in what the old site kept inside a script: the extras of the products, and the logos of two
+ * brands. Runs once, by itself.
  *
  * @package Frish
  */
@@ -27,3 +28,36 @@ function frish_import_addons(): void {
 	do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own action.
 }
 add_action( 'admin_init', 'frish_import_addons' );
+
+/**
+ * Give two brands the logos that only the script knew. A copy of the site that lacks the files
+ * takes them from the site itself.
+ */
+function frish_import_logos(): void {
+	if ( get_option( 'frish_logos_imported' ) || ! taxonomy_exists( 'product_brand' ) || ! current_user_can( 'upload_files' ) ) {
+		return;
+	}
+	update_option( 'frish_logos_imported', 1 );
+	foreach ( array(
+		'יוקידו' => 307,
+		'פלפוט'  => 308,
+	) as $name => $number ) {
+		$brand = get_term_by( 'name', $name, 'product_brand' );
+		if ( ! $brand instanceof WP_Term || get_term_meta( $brand->term_id, 'thumbnail_id', true ) ) {
+			continue;
+		}
+		$file  = 'uploads/2026/12/brand-logo-' . $number . '.png';
+		$image = attachment_url_to_postid( content_url( $file ) );
+		if ( ! $image ) {
+			require_once ABSPATH . 'wp-admin/includes/media.php';
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+			$image = media_sideload_image( 'https://frish-baby.co.il/wp-content/' . $file, 0, $name, 'id' );
+		}
+		if ( $image && ! is_wp_error( $image ) ) {
+			update_term_meta( $brand->term_id, 'thumbnail_id', $image );
+		}
+	}
+	frish_clear_cached();
+}
+add_action( 'admin_init', 'frish_import_logos' );

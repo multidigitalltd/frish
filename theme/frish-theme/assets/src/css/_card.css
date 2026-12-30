@@ -4,7 +4,9 @@
 .card { position: relative; display: flex; flex-direction: column; height: 100%; }
 .card .card__link, .card .card__action { color: inherit; text-decoration: none; }
 .card__image { display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; object-fit: contain; background: var(--white); }
-.card__title { margin: 14px 0 10px; font-size: 1.25rem; }
+.card__brand { display: flex; align-items: center; height: 32px; margin-top: 12px; color: var(--blue-text); font-size: 1rem; }
+.card__brand img { width: auto; max-width: 110px; height: 100%; object-fit: contain; object-position: right; mix-blend-mode: multiply; }
+.card__title { margin: 6px 0 10px; font-size: 1.25rem; }
 .card__link:hover .card__title { text-decoration: underline; }
 .card__foot { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin-top: auto; }
 .card__action { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 18px; border-radius: 100px; background: var(--blush); font-size: 1rem; text-decoration: none; }

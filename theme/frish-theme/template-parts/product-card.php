@@ -31,6 +31,7 @@ if ( $frish_simple ) {
 			)
 		);
 		?>
+		<span class="card__brand"><?php frish_card_brand( $frish_card ); ?></span>
 		<<?php echo tag_escape( $frish_tag ); ?> class="card__title"><?php echo esc_html( $frish_card->get_name() ); ?></<?php echo tag_escape( $frish_tag ); ?>>
 	</a>
 	<?php frish_product_badge( $frish_card ); ?>

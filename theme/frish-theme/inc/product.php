@@ -132,6 +132,29 @@ function frish_product_brand(): void {
 }
 
 /**
+ * Print the brand of a product on its card: the logo, or the name when there is none.
+ *
+ * @param WC_Product $product Product.
+ */
+function frish_card_brand( WC_Product $product ): void {
+	static $known = array();
+	$brands       = get_the_terms( $product->get_id(), 'product_brand' );
+	if ( ! is_array( $brands ) ) {
+		return;
+	}
+	$brand = $brands[0];
+	if ( ! isset( $known[ $brand->term_id ] ) ) {
+		$logo  = (int) get_term_meta( $brand->term_id, 'thumbnail_id', true );
+		$image = $logo ? wp_get_attachment_image_src( $logo, 'medium' ) : false;
+
+		$known[ $brand->term_id ] = $image
+			? sprintf( '<img src="%s" alt="%s" width="%d" height="%d" loading="lazy" decoding="async">', esc_url( $image[0] ), esc_attr( $brand->name ), absint( $image[1] ), absint( $image[2] ) )
+			: esc_html( $brand->name );
+	}
+	echo $known[ $brand->term_id ]; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
+}
+
+/**
  * Instead of the cart button, ways to ask about a product that has no price.
  */
 function frish_product_ask(): void {
