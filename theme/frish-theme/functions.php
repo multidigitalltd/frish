@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FRISH_VERSION', '0.8.2' );
+define( 'FRISH_VERSION', '0.9.0' );
 define( 'FRISH_DIR', get_template_directory() );
 define( 'FRISH_URI', get_template_directory_uri() );
 
@@ -27,6 +27,8 @@ require FRISH_DIR . '/inc/menus.php';
 require FRISH_DIR . '/inc/contact.php';
 require FRISH_DIR . '/inc/accessibility.php';
 require FRISH_DIR . '/inc/integrations.php';
+require FRISH_DIR . '/inc/class-agent-screen.php';
+require FRISH_DIR . '/inc/agent.php';
 
 if ( class_exists( 'WooCommerce' ) ) {
 	require FRISH_DIR . '/inc/woocommerce.php';
