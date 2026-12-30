@@ -86,6 +86,17 @@ $wanted[2]['enabled']  = false;
 $check( 'only that changed', get_option( FRISH_HOME ) === $wanted, get_option( FRISH_HOME ) );
 $check( 'undo the first after the second', array( 'restored' => true ) === $run( 'undo-home-products', $change ) && array( 'restored' => true ) === $run( 'undo-home-content', $hide ) && get_option( FRISH_HOME ) === $before );
 
+$both = array(
+	'products_title'   => 'ראשונה',
+	'products_2_title' => 'שנייה',
+);
+$run( 'save-home-products', $both );
+$turned = get_option( FRISH_HOME );
+list( $turned[1], $turned[3] ) = array( $turned[3], $turned[1] );
+update_option( FRISH_HOME, $turned, false );
+$check( 'undo of two sections after they were moved', array( 'restored' => true ) === $run( 'undo-home-products', $both ) && array( 'שורה', 'שורה' ) === array( get_option( FRISH_HOME )[1]['title'], get_option( FRISH_HOME )[3]['title'] ) );
+update_option( FRISH_HOME, $before, false );
+
 $hidden = array( 'products_enabled' => false );
 $run( 'save-home-products', $hidden );
 $moved               = get_option( FRISH_HOME );

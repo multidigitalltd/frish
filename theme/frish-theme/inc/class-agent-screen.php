@@ -28,7 +28,7 @@ final class Agent_Screen {
 	/** How many changes back can be undone. */
 	const UNDO_STEPS = 20;
 
-	/** An agent reads up to 2,000 characters of a value and 50 rows; more than that could not be compared. */
+	/** An agent reads up to 2,000 characters of a value, 50 rows and 50 fields; more than that could not be compared. */
 	const MAX_TEXT = 2000;
 
 	const MAX_ROWS = 50;
@@ -169,6 +169,10 @@ final class Agent_Screen {
 		if ( ! $fields ) {
 			return;
 		}
+		if ( count( $fields ) > self::MAX_ROWS ) {
+			_doing_it_wrong( __METHOD__, esc_html( "\"{$this->screen['id']}\" has more than " . self::MAX_ROWS . ' fields, and an agent would see only some of them. Split it.' ), '1.0.0' );
+			return;
+		}
 		$input = array(
 			'type'                 => 'object',
 			'additionalProperties' => false,
@@ -287,7 +291,8 @@ final class Agent_Screen {
 	public function undo( array $input ) {
 		$saved = array_intersect_key( $this->shown( $input ), $input );
 		$steps = $this->steps();
-		$found = array_keys( array_column( $steps, 'after' ), $saved, true );
+		// The screen's fields may be in another order than when they were saved.
+		$found = array_keys( array_map( array( $this, 'sorted' ), array_column( $steps, 'after' ) ), $this->sorted( $saved ), true );
 		if ( ! $input || ! $found ) {
 			return $this->refuse( 'אין מה להחזיר: השינוי הזה לא נעשה מכאן, או שכבר הוחזר.' );
 		}
@@ -312,6 +317,17 @@ final class Agent_Screen {
 		unset( $steps[ end( $found ) ] );
 		update_option( $this->undo_name(), array_values( $steps ), false );
 		return array( 'restored' => true );
+	}
+
+	/**
+	 * Values by the name of their field.
+	 *
+	 * @param array<string, mixed> $values Values.
+	 * @return array<string, mixed>
+	 */
+	private function sorted( array $values ): array {
+		ksort( $values );
+		return $values;
 	}
 
 	/**
