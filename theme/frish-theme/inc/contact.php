@@ -1,6 +1,6 @@
 <?php
 /**
- * The contact form in the footer.
+ * The contact form: in the footer of every page, and with a message on the contact page.
  *
  * Pages are fully cached, so the script fetches a fresh token before sending. Without
  * JavaScript the form posts to admin-post.php. Messages are emailed and not stored.
@@ -33,7 +33,7 @@ function frish_contact_fields(): array {
 function frish_contact_messages(): array {
 	return array(
 		'sent'    => __( 'תודה, ההודעה נשלחה.', 'frish-theme' ),
-		'invalid' => __( 'יש למלא שם, אימייל וטלפון תקינים, ולאשר את התקנון ומדיניות הפרטיות.', 'frish-theme' ),
+		'invalid' => __( 'יש למלא את כל שדות החובה בפרטים תקינים, ולאשר את התקנון ומדיניות הפרטיות.', 'frish-theme' ),
 		'limited' => __( 'נשלחו יותר מדי הודעות. אפשר לנסות שוב בעוד כמה דקות.', 'frish-theme' ),
 		'expired' => __( 'העמוד היה פתוח זמן רב. אפשר לשלוח שוב.', 'frish-theme' ),
 		'error'   => __( 'ההודעה לא נשלחה. אפשר לנסות שוב או להתקשר אלינו.', 'frish-theme' ),
@@ -113,7 +113,10 @@ function frish_contact_process( array $data ): string {
 	$name  = mb_substr( sanitize_text_field( frish_contact_field( $data, 'name' ) ), 0, 100 );
 	$email = sanitize_email( frish_contact_field( $data, 'email' ) );
 	$phone = mb_substr( preg_replace( '/[^0-9+\-\s()]/', '', frish_contact_field( $data, 'phone' ) ), 0, 30 );
-	if ( '' === $name || ! is_email( $email ) || strlen( preg_replace( '/\D/', '', $phone ) ) < 9 || '' === frish_contact_field( $data, 'consent' ) ) {
+	$words = mb_substr( sanitize_textarea_field( frish_contact_field( $data, 'message' ) ), 0, 3000 );
+	// Without a message there has to be a phone number to call back.
+	$phone_ok = strlen( preg_replace( '/\D/', '', $phone ) ) >= 9 || ( '' === $phone && '' !== $words );
+	if ( '' === $name || ! is_email( $email ) || ! $phone_ok || '' === frish_contact_field( $data, 'consent' ) ) {
 		return 'invalid';
 	}
 	if ( ! frish_contact_within_limit() ) {
@@ -132,6 +135,9 @@ function frish_contact_process( array $data ): string {
 	);
 	if ( $about ) {
 		$body .= "\n" . __( 'מוצר:', 'frish-theme' ) . ' ' . html_entity_decode( get_the_title( $about ), ENT_QUOTES ) . "\n" . get_permalink( $about );
+	}
+	if ( '' !== $words ) {
+		$body .= "\n\n" . $words;
 	}
 	$sent = wp_mail( $to ? $to : get_option( 'admin_email' ), __( 'פנייה חדשה מהאתר', 'frish-theme' ), $body, array( 'Reply-To: ' . $email ) );
 	return $sent ? 'sent' : 'error';
@@ -178,13 +184,15 @@ function frish_contact_consent(): void {
 }
 
 /**
- * Print the form.
+ * Print the form. A page has one form: on the contact page it takes the place of the footer's.
+ *
+ * @param bool $message Whether to ask for a message. The phone is then not required.
  */
-function frish_contact_form(): void {
+function frish_contact_form( bool $message = false ): void {
 	$messages = frish_contact_messages();
 	$status   = isset( $_GET['contact'] ) ? sanitize_key( $_GET['contact'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
 	?>
-	<form class="contact-form" id="contact" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" aria-labelledby="contact-title"
+	<form class="contact-form<?php echo $message ? ' contact-form--full' : ''; ?>" id="contact" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" aria-labelledby="contact-title"
 		data-endpoint="<?php echo esc_url( rest_url( 'frish/v1/contact' ) ); ?>" data-messages="<?php echo esc_attr( wp_json_encode( $messages ) ); ?>">
 		<h2 class="contact-form__title" id="contact-title"><?php esc_html_e( 'יצירת', 'frish-theme' ); ?> <span><?php esc_html_e( 'קשר', 'frish-theme' ); ?></span></h2>
 		<input type="hidden" name="action" value="<?php echo esc_attr( FRISH_CONTACT_ACTION ); ?>">
@@ -194,16 +202,29 @@ function frish_contact_form(): void {
 		<?php endif; ?>
 		<div hidden><label><?php esc_html_e( 'נא להשאיר ריק', 'frish-theme' ); ?> <input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
 		<div class="contact-form__fields">
-			<?php foreach ( frish_contact_fields() as $key => $field ) : ?>
+			<?php
+			foreach ( frish_contact_fields() as $key => $field ) :
+				$optional = $message && 'phone' === $key;
+				$field[0] = $optional ? __( 'טלפון (לא חובה)', 'frish-theme' ) : $field[0];
+				?>
 				<label class="screen-reader-text" for="<?php echo esc_attr( "contact-{$key}" ); ?>"><?php echo esc_html( $field[0] ); ?></label>
-				<input class="contact-form__input" id="<?php echo esc_attr( "contact-{$key}" ); ?>" type="<?php echo esc_attr( $field[1] ); ?>" name="<?php echo esc_attr( $key ); ?>" autocomplete="<?php echo esc_attr( $field[2] ); ?>" placeholder="<?php echo esc_attr( $field[0] ); ?>" maxlength="100" required>
+				<input class="contact-form__input" id="<?php echo esc_attr( "contact-{$key}" ); ?>" type="<?php echo esc_attr( $field[1] ); ?>" name="<?php echo esc_attr( $key ); ?>" autocomplete="<?php echo esc_attr( $field[2] ); ?>" placeholder="<?php echo esc_attr( $field[0] ); ?>" maxlength="100"<?php echo $optional ? '' : ' required'; ?>>
 			<?php endforeach; ?>
-			<button class="contact-form__submit" type="submit"><?php esc_html_e( 'שליחה', 'frish-theme' ); ?></button>
+			<?php if ( $message ) : ?>
+				<label class="screen-reader-text" for="contact-message"><?php esc_html_e( 'הודעה', 'frish-theme' ); ?></label>
+				<textarea class="contact-form__input" id="contact-message" name="message" rows="6" maxlength="3000" placeholder="<?php esc_attr_e( 'הודעה', 'frish-theme' ); ?>" required></textarea>
+			<?php endif; ?>
+			<?php if ( ! $message ) : ?>
+				<button class="contact-form__submit" type="submit"><?php esc_html_e( 'שליחה', 'frish-theme' ); ?></button>
+			<?php endif; ?>
 		</div>
 		<p class="contact-form__consent">
 			<input type="checkbox" id="contact-consent" name="consent" value="1" required>
 			<label for="contact-consent"><?php frish_contact_consent(); ?></label>
 		</p>
+		<?php if ( $message ) : ?>
+			<button class="contact-form__submit" type="submit"><?php esc_html_e( 'שליחה', 'frish-theme' ); ?></button>
+		<?php endif; ?>
 		<p class="contact-form__status" role="status"><?php echo esc_html( $messages[ $status ] ?? '' ); ?></p>
 	</form>
 	<?php

@@ -62,3 +62,25 @@ function frish_contact_details(): void {
 	}
 	echo '</address>';
 }
+
+/**
+ * Print links to the main departments, for pages that lead nowhere else.
+ */
+function frish_department_links(): void {
+	$terms = taxonomy_exists( 'product_cat' ) ? get_terms(
+		array(
+			'taxonomy' => 'product_cat',
+			'parent'   => 0,
+			'exclude'  => array( (int) get_option( 'default_product_cat' ) ),
+		)
+	) : array();
+	$terms = array_filter( is_array( $terms ) ? $terms : array(), 'frish_term_has_products' );
+	if ( ! $terms ) {
+		return;
+	}
+	echo '<nav aria-label="' . esc_attr__( 'מחלקות', 'frish-theme' ) . '"><ul class="departments">';
+	foreach ( $terms as $term ) {
+		printf( '<li><a href="%s">%s</a></li>', esc_url( get_term_link( $term ) ), esc_html( $term->name ) );
+	}
+	echo '</ul></nav>';
+}

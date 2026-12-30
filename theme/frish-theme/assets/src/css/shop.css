@@ -24,7 +24,6 @@
 .pagination a.page-numbers:hover { background: #f7ebe9; }
 .pagination .current { background: var(--blush); font-weight: 600; }
 
-.filters { position: sticky; top: 16px; }
 .filters__form { padding: 20px; border-radius: 16px; background: var(--white); box-shadow: 0 0 10px rgb(190 127 125 / .36); }
 .filters__toggle { display: none; }
 .js .filters__submit { display: none; }
@@ -35,6 +34,7 @@
 .filters__choices { clear: both; max-height: 260px; overflow: auto; }
 .check { display: flex; gap: 8px; align-items: flex-start; padding: 5px 0; padding-inline-start: calc(var(--depth, 0) * 16px); font-size: 1rem; line-height: 1.4; cursor: pointer; }
 .check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--rose-text); }
+.check__color { flex: none; width: 20px; height: 20px; margin-top: 1px; border: 1px solid rgb(0 0 0 / .3); border-radius: 50%; background: var(--swatch); }
 .check--sale { margin-bottom: 14px; font-weight: 600; }
 .filters__price { clear: both; display: flex; gap: 10px; }
 .filters__price label { display: flex; gap: 6px; align-items: center; font-size: 1rem; }
@@ -45,7 +45,6 @@
 }
 @media (max-width: 900px) {
   .listing { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .filters { position: static; }
   .js .filters__toggle { display: inline-flex; gap: 8px; align-items: center; min-height: 48px; padding: 4px 22px; border: 0; border-radius: 100px; background: var(--blush); color: inherit; font: inherit; cursor: pointer; }
   .js .filters__toggle[aria-expanded="false"] + .filters__form { display: none; }
   .filters__form { margin-top: 12px; }

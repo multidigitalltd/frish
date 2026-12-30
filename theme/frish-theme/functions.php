@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FRISH_VERSION', '0.5.0' );
+define( 'FRISH_VERSION', '0.6.0' );
 define( 'FRISH_DIR', get_template_directory() );
 define( 'FRISH_URI', get_template_directory_uri() );
 
@@ -23,6 +23,7 @@ require FRISH_DIR . '/inc/icons.php';
 require FRISH_DIR . '/inc/template-tags.php';
 require FRISH_DIR . '/inc/menus.php';
 require FRISH_DIR . '/inc/contact.php';
+require FRISH_DIR . '/inc/accessibility.php';
 require FRISH_DIR . '/inc/integrations.php';
 
 if ( class_exists( 'WooCommerce' ) ) {
@@ -31,6 +32,7 @@ if ( class_exists( 'WooCommerce' ) ) {
 	require FRISH_DIR . '/inc/catalog.php';
 	require FRISH_DIR . '/inc/product.php';
 	require FRISH_DIR . '/inc/choices.php';
+	require FRISH_DIR . '/inc/choice-filters.php';
 	require FRISH_DIR . '/inc/cart.php';
 	require FRISH_DIR . '/inc/checkout.php';
 	if ( ! function_exists( 'frish_redirect_category' ) ) {

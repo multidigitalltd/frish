@@ -23,7 +23,7 @@ function frish_join_filters(): void {
 		return;
 	}
 	$joined = array();
-	foreach ( array( 'cats', 'filter_product_brand' ) as $key ) {
+	foreach ( array( 'cats', 'filter_product_brand', 'colors', 'sizes' ) as $key ) {
 		if ( isset( $_GET[ $key ] ) && is_array( $_GET[ $key ] ) ) {
 			$joined[ $key ] = implode( ',', array_filter( array_map( 'absint', $_GET[ $key ] ) ) );
 		}
@@ -51,7 +51,7 @@ function frish_query_value( string $key ): string {
 /**
  * Term IDs chosen in a filter.
  *
- * @param string $key cats or filter_product_brand.
+ * @param string $key Name of the filter in the address.
  * @return int[]
  */
 function frish_chosen_terms( string $key ): array {
@@ -59,23 +59,30 @@ function frish_chosen_terms( string $key ): array {
 }
 
 /**
- * Apply the category filter. WooCommerce itself applies brand and price.
+ * Apply the category, color and size filters. WooCommerce itself applies brand and price.
  *
  * @param array $tax_query Taxonomy conditions of the product query.
  * @return array
  */
-function frish_category_filter( $tax_query ) {
-	$chosen = is_admin() ? array() : frish_chosen_terms( 'cats' );
-	if ( $chosen ) {
-		$tax_query[] = array(
-			'taxonomy' => 'product_cat',
-			'field'    => 'term_id',
-			'terms'    => $chosen,
-		);
+function frish_term_filters( $tax_query ) {
+	$filters = array(
+		'cats'   => 'product_cat',
+		'colors' => FRISH_COLOR,
+		'sizes'  => FRISH_SIZE,
+	);
+	foreach ( is_admin() ? array() : $filters as $key => $taxonomy ) {
+		$chosen = frish_chosen_terms( $key );
+		if ( $chosen ) {
+			$tax_query[] = array(
+				'taxonomy' => $taxonomy,
+				'field'    => 'term_id',
+				'terms'    => $chosen,
+			);
+		}
 	}
 	return $tax_query;
 }
-add_filter( 'woocommerce_product_query_tax_query', 'frish_category_filter' );
+add_filter( 'woocommerce_product_query_tax_query', 'frish_term_filters' );
 
 /**
  * Apply the sale filter. After the search, which also sets the list of products.
@@ -97,7 +104,7 @@ add_action( 'pre_get_posts', 'frish_sale_filter', 30 );
  * Whether the visitor has filtered this page.
  */
 function frish_is_filtered(): bool {
-	foreach ( array( 'cats', 'filter_product_brand', 'min_price', 'max_price', 'sale' ) as $key ) {
+	foreach ( array( 'cats', 'filter_product_brand', 'colors', 'sizes', 'min_price', 'max_price', 'sale' ) as $key ) {
 		if ( '' !== frish_query_value( $key ) ) {
 			return true;
 		}
@@ -167,7 +174,7 @@ function frish_listing_ids(): array {
 }
 
 /**
- * What can be filtered on this page: the products of every category and brand, how many are on
+ * What can be filtered on this page: the products of every category, brand, color and size, how many are on
  * sale, and the price range.
  *
  * @return array{terms: array<string, array<int, int>>, sale: int, min: int, max: int}
@@ -199,7 +206,7 @@ function frish_facets(): array {
 			"SELECT tt.taxonomy, tt.term_id, COUNT( DISTINCT r.object_id ) AS products
 			FROM {$wpdb->term_relationships} r
 			INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = r.term_taxonomy_id
-			WHERE r.object_id IN ({$id_list}) AND tt.taxonomy IN ('product_cat', 'product_brand')
+			WHERE r.object_id IN ({$id_list}) AND tt.taxonomy IN ('product_cat', 'product_brand', 'frish_color', 'frish_size')
 			GROUP BY tt.taxonomy, tt.term_id"
 		);
 		$price = $wpdb->get_row( "SELECT MIN( min_price ) AS low, MAX( max_price ) AS high FROM {$wpdb->prefix}wc_product_meta_lookup WHERE product_id IN ({$id_list}) AND max_price > 0" );
@@ -285,6 +292,16 @@ function frish_filter_groups(): array {
 			'name'    => 'filter_product_brand',
 			'label'   => __( 'מותג', 'frish-theme' ),
 			'choices' => $brands,
+		),
+		array(
+			'name'    => 'sizes',
+			'label'   => __( 'מידה', 'frish-theme' ),
+			'choices' => frish_choice_filter( 'sizes', FRISH_SIZE, $counts[ FRISH_SIZE ] ?? array() ),
+		),
+		array(
+			'name'    => 'colors',
+			'label'   => __( 'צבע', 'frish-theme' ),
+			'choices' => frish_choice_filter( 'colors', FRISH_COLOR, $counts[ FRISH_COLOR ] ?? array() ),
 		),
 	);
 	// A single choice that is not chosen filters nothing.

@@ -18,10 +18,16 @@ defined( 'ABSPATH' ) || exit;
 			</section>
 		</div>
 	</div>
-	<div class="site-footer__form">
-		<div class="container"><?php frish_contact_form(); ?></div>
-	</div>
-	<p class="credit"><a href="https://m-d.co.il/?utm_frish" target="_blank" rel="noopener" lang="en" dir="ltr">uxui &amp; dev by multi digital</a></p>
+	<?php if ( ! is_page( 'contact-us' ) ) : ?>
+		<div class="site-footer__form">
+			<div class="container"><?php frish_contact_form(); ?></div>
+		</div>
+	<?php endif; ?>
+	<p class="credit">
+	<?php
+	if ( '' !== frish_statement_url() ) :
+		?>
+		<a href="<?php echo esc_url( frish_statement_url() ); ?>"><?php esc_html_e( 'הצהרת נגישות', 'frish-theme' ); ?></a> | <?php endif; ?><a href="https://m-d.co.il/?utm_frish" target="_blank" rel="noopener" lang="en" dir="ltr">uxui &amp; dev by multi digital</a></p>
 </footer>
 <?php wp_footer(); ?>
 </body>

@@ -22,7 +22,7 @@
 .woocommerce-password-strength, .woocommerce-password-hint { display: block; margin-top: 6px; font-size: 1rem; }
 .select2-container { width: 100% !important; }
 .select2-container .select2-selection { height: 48px !important; }
-.select2-container .select2-selection__rendered { padding: 0 !important; line-height: 30px !important; }
+.select2-container .select2-selection__rendered { padding: 0 !important; line-height: 1.875rem !important; }
 .blockUI.blockOverlay { background: var(--cream) !important; opacity: .6 !important; }
 
 .shop_table { width: 100%; border-collapse: collapse; }

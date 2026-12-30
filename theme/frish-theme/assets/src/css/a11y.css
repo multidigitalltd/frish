@@ -1,0 +1,42 @@
+.a11y { width: min(380px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto 12px 12px auto; padding: 20px; overflow-y: auto; border: 2px solid var(--rose-text); border-radius: 20px; background: var(--white); color: var(--black); }
+.a11y::backdrop { background: rgb(0 0 0 / .4); }
+.a11y button { border: 1px solid var(--blue-text); border-radius: 12px; background: var(--white); color: var(--black); font: 400 1.0625rem/1.25 var(--font-body); cursor: pointer; }
+.a11y__head { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.a11y__title { margin: 0; font-size: 1.375rem; }
+.a11y .a11y__close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; }
+.a11y__text { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; text-align: center; }
+.a11y__text button { width: 56px; min-height: 48px; font-size: 1.5rem; }
+.a11y__text button[aria-disabled="true"] { opacity: .45; cursor: default; }
+.a11y__switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.a11y__switches button { min-height: 52px; padding: 6px 8px; }
+.a11y__switches button[aria-pressed="true"] { border-color: var(--rose-text); background: var(--rose-text); color: var(--white); font-weight: 600; }
+.a11y__switches button[aria-pressed="true"]::before { content: "✓ " / ""; }
+.a11y__foot { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 16px; }
+.a11y__reset { min-height: 44px; padding: 4px 24px; }
+.a11y-guide { position: fixed; z-index: 2147483000; inset-inline: 0; height: 12px; margin-top: 18px; border-block: 2px solid #fff; background: #000; pointer-events: none; }
+.a11y-guide[hidden] { display: none; }
+
+/* Every size of text in the theme is relative to this one. */
+[data-a11y~="text1"] { font-size: 115%; }
+[data-a11y~="text2"] { font-size: 130%; }
+[data-a11y~="text3"] { font-size: 150%; }
+:is([data-a11y*="text"], [data-a11y~="space"]) .top-links ul { flex-wrap: wrap; }
+:is([data-a11y*="text"], [data-a11y~="space"]) .top-links__link { white-space: normal; }
+[data-a11y~="gray"] { filter: grayscale(1); }
+[data-a11y~="links"] main a, [data-a11y~="links"] footer a { outline: 2px solid var(--rose-text); outline-offset: 1px; text-decoration: underline !important; }
+[data-a11y~="links"] a:focus-visible { outline: 4px solid var(--black) !important; }
+[data-a11y~="heads"] :is(h1, h2, h3, h4) { outline: 2px dashed var(--blue-text) !important; outline-offset: 3px; }
+[data-a11y~="font"] body, [data-a11y~="font"] body *:not(svg, svg *) { font-family: Arial, "Liberation Sans", sans-serif !important; }
+[data-a11y~="space"] body, [data-a11y~="space"] body *:not(svg, svg *) { letter-spacing: .08em !important; word-spacing: .16em !important; line-height: 1.8 !important; }
+[data-a11y~="still"], [data-a11y~="still"] *, [data-a11y~="still"] *::before, [data-a11y~="still"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+[data-a11y~="cursor"], [data-a11y~="cursor"] * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24'%3E%3Cpath d='M3 1l17 12-8 1 5 8-4 2-4-9-6 6z' fill='%23000' stroke='%23fff'/%3E%3C/svg%3E") 6 2, auto !important; }
+[data-a11y~="noimages"] :is(main, footer) img { visibility: hidden !important; }
+
+[data-a11y~="contrast"] { --rose-text: #ffe45c; --blue-text: #fff; --black: #fff; --white: #000; --cream: #000; --blush: #000; --rose: #000; background: #000; }
+[data-a11y~="contrast"] body, [data-a11y~="contrast"] body *:not(svg, svg *, img, .nav-shade, .choice__color, .check__color, .a11y-guide) { border-color: #fff !important; background-color: #000 !important; color: #fff !important; text-shadow: none !important; }
+[data-a11y~="contrast"] body :is(a, a *):not(svg, svg *) { color: #ffe45c !important; }
+[data-a11y~="contrast"] body :is(button, .btn, .pill, input, select, textarea):not(.a11y__close) { border: 2px solid #fff !important; }
+[data-a11y~="contrast"] body :is(.cloud, .reach, .reach__icon, .reach__title) { background-image: none !important; }
+[data-a11y~="contrast"] ::placeholder { color: #fff !important; }
+[data-a11y~="contrast"] body [aria-pressed="true"], [data-a11y~="contrast"] body input:checked + .choice { background-color: #ffe45c !important; color: #000 !important; }
+[data-a11y~="contrast"] :focus-visible { outline-color: #ffe45c !important; }

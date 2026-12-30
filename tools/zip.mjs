@@ -19,12 +19,18 @@ execFileSync('zip', ['-rq', out, slug, '-x', `${slug}/assets/src/*`, '-x', '*.DS
 });
 console.log(`${path.relative(root, out)}  ${(fs.statSync(out).size / 1024).toFixed(1)} KB`);
 
-// The one-time category tool, with its copy of the theme's redirects.
-const tool = fs.mkdtempSync(path.join(os.tmpdir(), 'frish-'));
-fs.cpSync(path.join(root, 'tools/categories/plugin'), path.join(tool, 'frish-categories'), { recursive: true });
-fs.copyFileSync(path.join(root, 'theme', slug, 'inc/redirects.php'), path.join(tool, 'frish-categories/redirects.php'));
-const toolZip = path.join(root, 'dist/frish-categories.zip');
-fs.rmSync(toolZip, { force: true });
-execFileSync('zip', ['-rq', toolZip, 'frish-categories'], { cwd: tool, stdio: 'inherit' });
-fs.rmSync(tool, { recursive: true });
-console.log(`${path.relative(root, toolZip)}  ${(fs.statSync(toolZip).size / 1024).toFixed(1)} KB`);
+// The one-time tools. The category tool also carries a copy of the theme's redirects.
+const tools = {
+  'frish-categories': ['tools/categories/plugin', path.join('theme', slug, 'inc/redirects.php')],
+  'frish-content': ['tools/content/plugin'],
+};
+for (const [name, [folder, extra]] of Object.entries(tools)) {
+  const tool = fs.mkdtempSync(path.join(os.tmpdir(), 'frish-'));
+  fs.cpSync(path.join(root, folder), path.join(tool, name), { recursive: true });
+  if (extra) fs.copyFileSync(path.join(root, extra), path.join(tool, name, path.basename(extra)));
+  const toolZip = path.join(root, `dist/${name}.zip`);
+  fs.rmSync(toolZip, { force: true });
+  execFileSync('zip', ['-rq', toolZip, name], { cwd: tool, stdio: 'inherit' });
+  fs.rmSync(tool, { recursive: true });
+  console.log(`${path.relative(root, toolZip)}  ${(fs.statSync(toolZip).size / 1024).toFixed(1)} KB`);
+}

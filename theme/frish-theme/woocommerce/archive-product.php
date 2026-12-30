@@ -54,6 +54,9 @@ woocommerce_breadcrumb();
 						<?php foreach ( $frish_group['choices'] as $frish_choice ) : ?>
 							<label class="check"<?php echo $frish_choice['depth'] ? ' style="--depth:' . absint( $frish_choice['depth'] ) . '"' : ''; ?>>
 								<input type="checkbox" name="<?php echo esc_attr( $frish_group['name'] ); ?>[]" value="<?php echo absint( $frish_choice['value'] ); ?>"<?php checked( $frish_choice['checked'] ); ?>>
+								<?php if ( ! empty( $frish_choice['color'] ) ) : ?>
+									<i class="check__color" style="--swatch:<?php echo esc_attr( $frish_choice['color'] ); ?>"></i>
+								<?php endif; ?>
 								<?php echo esc_html( $frish_choice['label'] ); ?>
 							</label>
 						<?php endforeach; ?>

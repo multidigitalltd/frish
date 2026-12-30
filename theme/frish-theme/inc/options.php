@@ -49,6 +49,11 @@ function frish_option_fields(): array {
 			'label'   => __( 'כתובת החנות', 'frish-theme' ),
 			'default' => __( 'רבי עקיבא 65 בני ברק', 'frish-theme' ),
 		),
+		'hours'                  => array(
+			'type'    => 'textarea',
+			'label'   => __( 'שעות פתיחה בעמוד יצירת קשר', 'frish-theme' ),
+			'default' => __( "ראשון – חמישי 9:30-15:30\nשישי שבת – סגור", 'frish-theme' ),
+		),
 		'contact_recipient'      => array(
 			'type'    => 'email',
 			'label'   => __( 'לאן נשלחות פניות מטופס יצירת הקשר', 'frish-theme' ),

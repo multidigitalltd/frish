@@ -3,6 +3,7 @@
 	<description>Multi Digital standard: WordPress Coding Standards + PHP 8.3 compatibility.</description>
 	<file>theme/frish-theme</file>
 	<file>tools/categories/plugin</file>
+	<file>tools/content/plugin</file>
 	<exclude-pattern>*/assets/*</exclude-pattern>
 	<exclude-pattern>*/node_modules/*</exclude-pattern>
 	<exclude-pattern>*/vendor/*</exclude-pattern>
@@ -20,7 +21,7 @@
 	<rule ref="PHPCompatibilityWP"/>
 	<rule ref="WordPress.WP.I18n">
 		<properties>
-			<property name="text_domain" type="array"><element value="frish-theme"/><element value="frish-categories"/></property>
+			<property name="text_domain" type="array"><element value="frish-theme"/><element value="frish-categories"/><element value="frish-content"/></property>
 		</properties>
 	</rule>
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">

@@ -87,7 +87,7 @@ function frish_page_bundle(): string {
 		return 'home';
 	}
 	if ( ! function_exists( 'is_shop' ) ) {
-		return '';
+		return 'content';
 	}
 	if ( is_product() ) {
 		return 'product';
@@ -95,7 +95,7 @@ function frish_page_bundle(): string {
 	if ( '' !== frish_store_shortcode() ) {
 		return 'store';
 	}
-	return is_shop() || is_product_taxonomy() || is_page( 'wishlist' ) ? 'shop' : '';
+	return is_shop() || is_product_taxonomy() || is_page( 'wishlist' ) ? 'shop' : 'content';
 }
 
 /**
@@ -128,11 +128,15 @@ function frish_enqueue(): void {
 add_action( 'wp_enqueue_scripts', 'frish_enqueue' );
 
 /**
- * Mark the page as scripted before it paints, so the mobile menu starts closed. Without
- * JavaScript the menu stays open and usable.
+ * Before the page paints: mark it as scripted, so the mobile menu starts closed, and apply the
+ * accessibility choices kept in this browser. Without JavaScript the menu stays open and usable.
  */
 function frish_js_class(): void {
-	wp_print_inline_script_tag( 'document.documentElement.classList.add("js")' );
+	$css = frish_asset( 'css', 'a11y' );
+	wp_print_inline_script_tag(
+		'(function(d){d.classList.add("js");try{var c=localStorage.getItem("frish_a11y");if(!c)return;d.dataset.a11y=c;'
+		. 'var l=document.createElement("link");l.rel="stylesheet";l.id="a11y-css";l.blocking="render";l.href=' . wp_json_encode( $css ? $css['url'] . '?ver=' . $css['ver'] : '' ) . ';document.head.append(l)}catch(e){}})(document.documentElement)'
+	);
 }
 add_action( 'wp_head', 'frish_js_class', 0 );
 
@@ -142,7 +146,7 @@ add_action( 'wp_head', 'frish_js_class', 0 );
  * this runs again before the footer.
  */
 function frish_trim_shop_scripts(): void {
-	if ( ! in_array( frish_page_bundle(), array( '', 'store' ), true ) ) {
+	if ( ! in_array( frish_page_bundle(), array( 'content', 'store' ), true ) ) {
 		foreach ( array( 'wc-add-to-cart', 'woocommerce', 'wc-single-product', 'wc-add-to-cart-variation' ) as $handle ) {
 			wp_dequeue_script( $handle );
 		}

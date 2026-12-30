@@ -6,3 +6,4 @@ import './_wishlist.js';
 import './_quick-view.js';
 import './_contact.js';
 import './_search.js';
+import './_a11y.js';
