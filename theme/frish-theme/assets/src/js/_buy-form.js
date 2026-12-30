@@ -100,11 +100,9 @@ export default function buyForm(root, onPick = () => {}) {
     submit.setAttribute('aria-busy', 'true');
     const count = form.querySelector('input.qty');
     try {
-      const cart = await addToCart(picked ? picked.variation_id : Number(submit.value), count ? Number(count.value) || 1 : 1);
-      const link = document.createElement('a');
-      link.href = cart.url;
-      link.textContent = 'לסל הקניות';
-      message.replaceChildren('המוצר נוסף לסל. ', link);
+      await addToCart(picked ? picked.variation_id : Number(submit.value), count ? Number(count.value) || 1 : 1);
+      message.textContent = '';
+      document.dispatchEvent(new CustomEvent('frish:open-cart', { detail: 'המוצר נוסף לסל' }));
     } catch (error) {
       if (error.message && error.name === 'CartError') {
         message.textContent = error.message;

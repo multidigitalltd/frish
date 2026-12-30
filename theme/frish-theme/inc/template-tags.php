@@ -29,7 +29,7 @@ function frish_logo(): void {
  */
 function frish_cloud_link( string $url, string $icon, string $label, string $extra = '' ): void {
 	?>
-	<a class="cloud" href="<?php echo esc_url( $url, array( 'http', 'https', 'tel' ) ); ?>">
+	<a class="cloud" href="<?php echo esc_url( $url, array( 'http', 'https', 'tel' ) ); ?>"<?php echo 'cart' === $extra ? ' data-open-cart' : ''; ?>>
 		<?php frish_icon( $icon, 22 ); ?>
 		<span class="screen-reader-text"><?php echo esc_html( $label ); ?></span>
 		<?php if ( 'wish' === $extra ) : ?>

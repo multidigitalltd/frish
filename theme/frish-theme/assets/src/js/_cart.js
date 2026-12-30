@@ -19,5 +19,4 @@ export default async function addToCart(id, quantity) {
     throw error;
   }
   document.dispatchEvent(new CustomEvent('frish:cart', { detail: cart.items_count }));
-  return { url: badge.closest('a').href };
 }

@@ -128,10 +128,11 @@ async function product() {
   check('product: a combination is found', two.variations.some((v) => String(v.id) === id), id);
   await page.locator('.quantity__button').last().click();
   await page.locator('.single_add_to_cart_button').click();
-  await page.getByRole('link', { name: 'לסל הקניות' }).waitFor();
+  await page.locator('.drawer .drawer__item').waitFor();
   check('product: two are in the cart', (await page.locator('[data-cart-count]').textContent()) === '2');
   const cart = await page.evaluate(async (url) => (await fetch(url)).json(), `${base}/wp-json/wc/store/v1/cart`);
   check('product: the right combination was added', String(cart.items[0].id) === id && cart.items[0].quantity === 2);
+  await page.keyboard.press('Escape');
   await page.locator('.reset_variations').click();
   check('product: the choice can be cleared', (await page.locator('[name="variation_id"]').inputValue()) === '');
   check('product: structured data is there', (await page.locator('script[type="application/ld+json"]').allTextContents()).join('').includes('"Product"'));
@@ -174,7 +175,7 @@ async function product() {
     check('gallery: Escape closes it', !(await single.locator('.zoom').isVisible()));
   }
   await single.locator('.single_add_to_cart_button').click();
-  await single.getByRole('link', { name: 'לסל הקניות' }).waitFor();
+  await single.locator('.drawer .drawer__item').waitFor();
   check('simple: added to the cart', (await single.locator('[data-cart-count]').textContent()) === '1');
   clean(single, 'simple');
 }
@@ -189,10 +190,10 @@ async function quick() {
   await audit(page, 'quick view');
   await choose(dialog);
   await dialog.locator('.single_add_to_cart_button').click();
-  await dialog.getByRole('link', { name: 'לסל הקניות' }).waitFor();
+  await page.locator('.drawer .drawer__item').waitFor();
   check('quick view: adds the chosen combination', (await page.locator('[data-cart-count]').textContent()) === '1');
   await page.keyboard.press('Escape');
-  check('quick view: Escape returns to the button', await card.locator('[data-quick]').evaluate((b) => b === document.activeElement));
+  check('quick view: closed once the side cart opened', !(await dialog.isVisible()) && !(await page.locator('.drawer').isVisible()));
   clean(page, 'quick view');
 }
 

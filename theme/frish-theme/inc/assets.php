@@ -92,6 +92,9 @@ function frish_page_bundle(): string {
 	if ( is_product() ) {
 		return 'product';
 	}
+	if ( '' !== frish_store_shortcode() ) {
+		return 'store';
+	}
 	return is_shop() || is_product_taxonomy() || is_page( 'wishlist' ) ? 'shop' : '';
 }
 
@@ -135,11 +138,11 @@ add_action( 'wp_head', 'frish_js_class', 0 );
 
 /**
  * The pages of the shop use the theme's own scripts, so WooCommerce's jQuery scripts are not
- * needed there. The order attribution script stays. Some are added while the page is printed, so
+ * needed there. The cart, the checkout and the account keep them. The order attribution script stays. Some are added while the page is printed, so
  * this runs again before the footer.
  */
 function frish_trim_shop_scripts(): void {
-	if ( '' !== frish_page_bundle() ) {
+	if ( ! in_array( frish_page_bundle(), array( '', 'store' ), true ) ) {
 		foreach ( array( 'wc-add-to-cart', 'woocommerce', 'wc-single-product', 'wc-add-to-cart-variation' ) as $handle ) {
 			wp_dequeue_script( $handle );
 		}

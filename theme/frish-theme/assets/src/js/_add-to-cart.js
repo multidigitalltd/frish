@@ -6,28 +6,17 @@ import addToCart from './_cart.js';
  */
 document.addEventListener('click', async (event) => {
   const link = event.target.closest('[data-add]');
-  if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  // The cart page has no side cart: there the link itself adds the product and shows the cart.
+  if (!link || !document.querySelector('[data-drawer]') || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();
   if (link.hasAttribute('aria-busy')) return;
   link.setAttribute('aria-busy', 'true');
   try {
     await addToCart(Number(link.dataset.add), 1);
-    link.firstChild.textContent = 'נוסף לסל';
-    say(`${link.lastElementChild.textContent.replace(/^:\s*/, '')}: נוסף לסל`);
-    setTimeout(() => { link.firstChild.textContent = 'הוספה לסל'; }, 3000);
+    const detail = `${link.lastElementChild.textContent.replace(/^:\s*/, '')}: נוסף לסל`;
+    document.dispatchEvent(new CustomEvent('frish:open-cart', { detail }));
   } catch (error) {
     window.location.href = link.href;
   }
   link.removeAttribute('aria-busy');
 });
-
-let status;
-function say(text) {
-  if (!status) {
-    status = document.createElement('p');
-    status.className = 'screen-reader-text';
-    status.setAttribute('role', 'status');
-    document.body.append(status);
-  }
-  setTimeout(() => { status.textContent = text; }, 100);
-}

@@ -26,16 +26,8 @@ add_action(
 	50
 );
 
-/**
- * Load WooCommerce's own styles only in the cart, the checkout and the account.
- *
- * @param array $styles Style definitions.
- * @return array
- */
-function frish_wc_styles( $styles ) {
-	return is_cart() || is_checkout() || is_account_page() ? $styles : array();
-}
-add_filter( 'woocommerce_enqueue_styles', 'frish_wc_styles' );
+// The theme has its own styles for WooCommerce's pages.
+add_filter( 'woocommerce_enqueue_styles', '__return_empty_array' );
 
 /**
  * Drop WooCommerce's block styles where the page has no blocks of its own, and its brand styles:
@@ -43,7 +35,7 @@ add_filter( 'woocommerce_enqueue_styles', 'frish_wc_styles' );
  */
 function frish_wc_block_styles(): void {
 	wp_dequeue_style( 'brands-styles' );
-	if ( ! is_cart() && ! is_checkout() && ! has_block( 'woocommerce/all-products' ) ) {
+	if ( '' !== frish_store_shortcode() || ! has_block( 'woocommerce/all-products' ) ) {
 		wp_dequeue_style( 'wc-blocks-style' );
 	}
 }

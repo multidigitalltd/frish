@@ -17,43 +17,49 @@ const FRISH_OPTIONS = 'frish_options';
  */
 function frish_option_fields(): array {
 	return array(
-		'topbar_text'       => array(
+		'topbar_text'            => array(
 			'type'    => 'text',
 			'label'   => __( 'פס ההודעה בראש האתר', 'frish-theme' ),
 			'help'    => __( 'שדה ריק מסתיר את הפס.', 'frish-theme' ),
 			'default' => __( 'הזמנתם מעל 349 ש"ח? קבלו משלוח חינם (לא כולל ריהוט) | איסוף עצמי מסניף בני ברק', 'frish-theme' ),
 		),
-		'home_title'        => array(
+		'home_title'             => array(
 			'type'    => 'text',
 			'label'   => __( 'כותרת עמוד הבית לגוגל ולקוראי מסך', 'frish-theme' ),
 			'help'    => __( 'לא מוצגת על המסך.', 'frish-theme' ),
 			'default' => __( 'פריש: עגלות, ריהוט, ביגוד וצעצועים לתינוק', 'frish-theme' ),
 		),
-		'phone'             => array(
+		'phone'                  => array(
 			'type'    => 'text',
 			'label'   => __( 'טלפון בהידר', 'frish-theme' ),
 			'default' => '03-6181370',
 		),
-		'mobile'            => array(
+		'mobile'                 => array(
 			'type'    => 'text',
 			'label'   => __( 'טלפון בפוטר', 'frish-theme' ),
 			'default' => '054-3072104',
 		),
-		'email'             => array(
+		'email'                  => array(
 			'type'    => 'email',
 			'label'   => __( 'אימייל בפוטר', 'frish-theme' ),
 			'default' => 'cs29092@gmail.com',
 		),
-		'address'           => array(
+		'address'                => array(
 			'type'    => 'text',
 			'label'   => __( 'כתובת החנות', 'frish-theme' ),
 			'default' => __( 'רבי עקיבא 65 בני ברק', 'frish-theme' ),
 		),
-		'contact_recipient' => array(
+		'contact_recipient'      => array(
 			'type'    => 'email',
 			'label'   => __( 'לאן נשלחות פניות מטופס יצירת הקשר', 'frish-theme' ),
 			'help'    => __( 'שדה ריק: לאימייל של מנהל האתר.', 'frish-theme' ),
 			'default' => '',
+		),
+		'free_shipping_excluded' => array(
+			'type'    => 'category',
+			'label'   => __( 'קטגוריה שלא נכללת במשלוח חינם', 'frish-theme' ),
+			'help'    => __( 'סל שיש בו מוצר מהקטגוריה לא מקבל משלוח חינם לפי סכום. הסכום עצמו נקבע בהגדרות המשלוחים של WooCommerce.', 'frish-theme' ),
+			'default' => function_exists( 'frish_furniture_category' ) ? frish_furniture_category() : 0,
 		),
 	);
 }
