@@ -1,6 +1,6 @@
 /**
- * Accessibility panel, color and size filters, content pages and the one-time content tool, in a
- * real browser on a local site. Run tools/seed/content.php first, with the tool active.
+ * Accessibility panel, color and size filters and content pages, in a real browser on a local site
+ * that was set up. Run tools/test-setup.mjs first.
  *
  * Usage: node tools/test-content.mjs http://localhost:8080 [all|panel|filters|pages] [screenshots folder]
  */
@@ -109,27 +109,11 @@ async function filters() {
 }
 
 async function pages() {
-  const admin = await open();
-  await admin.goto(`${base}/wp-login.php`);
-  await admin.fill('#user_login', 'admin');
-  await admin.fill('#user_pass', 'admin');
-  await admin.click('#wp-submit');
-  const tool = async () => {
-    await admin.goto(`${base}/wp-admin/tools.php?page=frish-content`);
-    await admin.locator('.wrap form button').click();
-    await admin.locator('.notice-success').waitFor();
-  };
   const page = await open();
-  await tool();
   await page.goto(`${base}/about-us/`);
   check('about: plain content', (await page.locator('main li').count()) === 3 && !(await page.locator('main').textContent()).includes('Elementor'));
-  await tool();
-  await page.goto(`${base}/about-us/`);
-  check('tool: undo brings the page back', (await page.locator('main').textContent()).includes('Elementor about-us'));
-  check('tool: undo brings the sample back', (await page.request.get(`${base}/baby-growsuit/`)).ok());
-  await tool();
-  check('tool: the sample is hidden', (await page.request.get(`${base}/baby-growsuit/`)).status() === 404);
-  check('tool: the statement waits for approval', (await page.request.get(`${base}/accessibility-statement/`)).status() === 404);
+  check('the sample post is hidden', (await page.request.get(`${base}/baby-growsuit/`)).status() === 404);
+  check('the statement waits for approval', (await page.request.get(`${base}/accessibility-statement/`)).status() === 404);
   for (const [name, path] of [['about', '/about-us/'], ['contact', '/contact-us/'], ['blog', '/blog/'], ['post', '/sleeping-guide/'], ['missing', '/no-such-page/']]) {
     for (const [kind, viewport] of [['', { width: 1366, height: 900 }], [' phone', { width: 390, height: 844 }]]) {
       await page.setViewportSize(viewport);
@@ -156,7 +140,6 @@ async function pages() {
   const status = await page.locator('.contact-form__status').textContent();
   check('contact: accepted without a phone', sent && sent.includes('שורה') && !status.includes('חובה'), status);
   await page.context().close();
-  await admin.context().close();
 }
 
 const phone = { viewport: { width: 390, height: 844 } };

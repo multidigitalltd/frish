@@ -1,6 +1,6 @@
 <?php
 /**
- * Puts the content pages in the state of the live site, for tools/test-content.mjs: pages marked
+ * Puts the content pages in the state of the live site, for tools/test-setup.mjs: pages marked
  * as built with Elementor, and a published sample post in English. Local sites only.
  *
  * Usage: wp eval-file tools/seed/content.php
@@ -47,4 +47,4 @@ foreach ( $posts as $slug => list( $title, $text ) ) {
 		)
 	);
 }
-WP_CLI::success( 'The pages are ready for tools/test-content.mjs.' );
+WP_CLI::success( 'The pages are ready for tools/test-setup.mjs.' );

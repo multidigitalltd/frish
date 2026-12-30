@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FRISH_VERSION', '0.6.0' );
+define( 'FRISH_VERSION', '0.7.0' );
 define( 'FRISH_DIR', get_template_directory() );
 define( 'FRISH_URI', get_template_directory_uri() );
 
@@ -35,6 +35,7 @@ if ( class_exists( 'WooCommerce' ) ) {
 	require FRISH_DIR . '/inc/choice-filters.php';
 	require FRISH_DIR . '/inc/cart.php';
 	require FRISH_DIR . '/inc/checkout.php';
+	// An early version of the site setup was a plugin with the same function.
 	if ( ! function_exists( 'frish_redirect_category' ) ) {
 		require FRISH_DIR . '/inc/redirects.php';
 	}
@@ -44,4 +45,8 @@ if ( is_admin() ) {
 	require FRISH_DIR . '/inc/admin/menu-fields.php';
 	require FRISH_DIR . '/inc/admin/menu-import.php';
 	require FRISH_DIR . '/inc/admin/panel.php';
+	// The setup of the site is needed once. Deleting its folder removes it.
+	if ( class_exists( 'WooCommerce' ) && is_readable( FRISH_DIR . '/inc/setup-site/screen.php' ) ) {
+		require FRISH_DIR . '/inc/setup-site/screen.php';
+	}
 }

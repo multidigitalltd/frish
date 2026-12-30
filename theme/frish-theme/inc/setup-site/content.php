@@ -1,14 +1,9 @@
 <?php
 /**
- * Plugin Name: Frish: עמודי התוכן
- * Description: כלי חד-פעמי שמעביר את עמודי התוכן מ-Elementor לתוכן רגיל, מכין טיוטה להצהרת נגישות ומסיר מהאתר תוכן לדוגמה. אפשר לבטל, ואפשר למחוק אותו בסיום.
- * Version: 1.0.0
- * Requires at least: 6.5
- * Requires PHP: 8.1
- * Author: Multi Digital
- * Text Domain: frish-content
+ * Site setup: moves the content pages from Elementor to plain content, drafts the accessibility
+ * statement and hides sample content, with a backup.
  *
- * @package FrishContent
+ * @package Frish
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -174,74 +169,4 @@ function frish_content_undo(): void {
 		wp_trash_post( $backup['created'] );
 	}
 	delete_option( FRISH_CONTENT_BACKUP );
-}
-
-/**
- * Run a step.
- */
-function frish_content_run(): void {
-	if ( ! current_user_can( 'manage_options' ) ) {
-		wp_die( esc_html__( 'אין הרשאה.', 'frish-content' ), 403 );
-	}
-	check_admin_referer( 'frish_content' );
-	$step = isset( $_POST['step'] ) ? sanitize_key( $_POST['step'] ) : '';
-	if ( 'convert' === $step && ! get_option( FRISH_CONTENT_BACKUP ) ) {
-		frish_content_convert();
-	} elseif ( 'undo' === $step ) {
-		frish_content_undo();
-	}
-	wp_safe_redirect( admin_url( 'tools.php?page=frish-content&done=1' ) );
-	exit;
-}
-add_action( 'admin_post_frish_content', 'frish_content_run' );
-
-/**
- * Add the screen under Tools.
- */
-function frish_content_menu(): void {
-	add_management_page( __( 'עמודי התוכן', 'frish-content' ), __( 'עמודי התוכן', 'frish-content' ), 'manage_options', 'frish-content', 'frish_content_page' );
-}
-add_action( 'admin_menu', 'frish_content_menu' );
-
-/**
- * Print the screen.
- */
-function frish_content_page(): void {
-	$done    = (bool) get_option( FRISH_CONTENT_BACKUP );
-	$samples = frish_content_samples();
-	?>
-	<div class="wrap">
-		<h1><?php esc_html_e( 'עמודי התוכן', 'frish-content' ); ?></h1>
-		<?php if ( isset( $_GET['done'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only. ?>
-			<div class="notice notice-success"><p><?php esc_html_e( 'הפעולה הסתיימה.', 'frish-content' ); ?></p></div>
-		<?php endif; ?>
-		<?php if ( $done ) : ?>
-			<p><?php esc_html_e( 'העמודים הועברו. את הצהרת הנגישות יש להשלים בעמודים, במקומות שבסוגריים מרובעים, ורק אז לפרסם.', 'frish-content' ); ?></p>
-		<?php else : ?>
-			<ul class="ul-disc">
-				<li><?php esc_html_e( 'אודות: אותו טקסט ואותה תמונה, כתוכן רגיל שאפשר לערוך.', 'frish-content' ); ?></li>
-				<li><?php esc_html_e( 'יצירת קשר: הטופס והפרטים מגיעים מהתבנית ומלוח הניהול.', 'frish-content' ); ?></li>
-				<li><?php esc_html_e( 'בלוג: העמוד מציג את הפוסטים.', 'frish-content' ); ?></li>
-				<li><?php esc_html_e( 'הצהרת נגישות: נוצרת טיוטה להשלמה ולאישור.', 'frish-content' ); ?></li>
-				<li>
-					<?php
-					/* translators: %d: number of posts. */
-					echo esc_html( sprintf( __( 'תוכן לדוגמה שעובר לטיוטה: %d', 'frish-content' ), count( $samples ) ) );
-					?>
-					<ul class="ul-disc">
-						<?php foreach ( $samples as $post ) : ?>
-							<li><a href="<?php echo esc_url( (string) get_permalink( $post ) ); ?>"><?php echo esc_html( $post->post_title ); ?></a></li>
-						<?php endforeach; ?>
-					</ul>
-				</li>
-			</ul>
-		<?php endif; ?>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<?php wp_nonce_field( 'frish_content' ); ?>
-			<input type="hidden" name="action" value="frish_content">
-			<input type="hidden" name="step" value="<?php echo $done ? 'undo' : 'convert'; ?>">
-			<button class="button <?php echo $done ? '' : 'button-primary'; ?>"><?php echo esc_html( $done ? __( 'ביטול והחזרת המצב הקודם', 'frish-content' ) : __( 'העברת העמודים', 'frish-content' ) ); ?></button>
-		</form>
-	</div>
-	<?php
 }

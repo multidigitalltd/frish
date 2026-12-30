@@ -2,8 +2,6 @@
 /**
  * Permanent redirects from product categories that were merged into others.
  *
- * The tool that merges the categories has a copy of this file. Only one of them is loaded.
- *
  * @package Frish
  */
 
