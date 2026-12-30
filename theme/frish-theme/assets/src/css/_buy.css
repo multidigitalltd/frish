@@ -39,6 +39,12 @@ form.cart:not(.variations_form, .grouped_form), .woocommerce-variation-add-to-ca
 .single_add_to_cart_button:hover, .buy-button:hover { background: #cf9694; }
 .single_add_to_cart_button:disabled { background: #e4e4e4; color: #555; cursor: not-allowed; }
 .single_add_to_cart_button[aria-busy] { opacity: .6; }
+.addons { flex-basis: 100%; min-width: 0; margin: 0 0 8px; padding: 12px 18px 14px; border: 1px solid var(--rose); border-radius: 16px; background: var(--white); }
+.addons legend { padding: 0 8px; font-weight: 600; }
+.addons legend small { color: var(--blue-text); font-size: 1rem; font-weight: 400; }
+.addons__item { display: flex; gap: 10px; align-items: center; min-height: 40px; cursor: pointer; }
+.addons__item input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--rose-text); }
+.addons__item b { margin-inline-start: auto; font-weight: 600; white-space: nowrap; }
 .buy-message { flex-basis: 100%; margin: 12px 0 0; font-weight: 600; }
 .buy-message:empty { display: none; }
 .ask { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; padding: 20px; border-radius: 16px; background: #f7ebe9; }

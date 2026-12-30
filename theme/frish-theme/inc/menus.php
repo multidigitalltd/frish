@@ -79,8 +79,27 @@ function frish_menu_tree( string $location ): array {
 }
 
 /**
- * Print the link of a menu item, marked when it is the current page. A title without a link is
- * printed as text.
+ * Print a menu. The markup is kept ready for all the pages, so the link of the current page is
+ * marked afterwards.
+ *
+ * @param string   $location Menu location.
+ * @param callable $printer  Function that prints it.
+ */
+function frish_print_menu( string $location, callable $printer ): void {
+	$html    = frish_cached( 'menu_' . $location, $printer );
+	$queried = get_queried_object();
+	$current = '';
+	if ( $queried instanceof WP_Term ) {
+		$current = 'taxonomy-' . $queried->term_id;
+	} elseif ( $queried instanceof WP_Post ) {
+		$current = 'post_type-' . $queried->ID;
+	}
+	$html = '' === $current ? $html : str_replace( ' data-is="' . $current . '"', ' aria-current="page"', $html );
+	echo preg_replace( '/ data-is="[a-z_]+-\d+"/', '', $html ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is printed.
+}
+
+/**
+ * Print the link of a menu item. A title without a link is printed as text.
  *
  * @param object $item       Menu item.
  * @param string $class_name CSS class.
@@ -92,14 +111,11 @@ function frish_menu_link( object $item, string $class_name, string $text = '' ):
 		printf( '<span class="%s">%s</span>', esc_attr( $class_name ), esc_html( $text ) );
 		return;
 	}
-	$queried = get_queried_object();
-	$current = ( $queried instanceof WP_Term && 'taxonomy' === $item->type && (int) $item->object_id === $queried->term_id )
-		|| ( $queried instanceof WP_Post && 'post_type' === $item->type && (int) $item->object_id === $queried->ID );
 	printf(
 		'<a class="%s" href="%s"%s%s>%s</a>',
 		esc_attr( $class_name ),
 		esc_url( $item->url ),
-		$current ? ' aria-current="page"' : '',
+		in_array( $item->type, array( 'taxonomy', 'post_type' ), true ) ? ' data-is="' . esc_attr( $item->type ) . '-' . absint( $item->object_id ) . '"' : '',
 		'_blank' === $item->target ? ' target="_blank" rel="noopener"' : '',
 		esc_html( $text )
 	);

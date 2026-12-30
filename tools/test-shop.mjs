@@ -1,7 +1,7 @@
 /**
  * Listing, product, quick view, wishlist and search checks in a real browser, on a local seeded site.
  *
- * Usage: node tools/test-shop.mjs http://localhost:8080 [listing|plain|phone|product|quick|wishlist|search|brand]
+ * Usage: node tools/test-shop.mjs http://localhost:8080 [listing|plain|phone|product|quick|wishlist|search|brand|extras|reviews]
  */
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -39,7 +39,7 @@ const prices = (page) => page.locator('.grid .price').evaluateAll((all) => all.m
 
 /** Products of each kind, found through the store's own API. */
 const finder = await open('/404-find/');
-const api = async (query) => (await finder.request.get(`${base}/wp-json/wc/store/v1/products?per_page=100&${query}`)).json();
+const api = async (query) => (await finder.request.get(`${base}/wp-json/wc/store/v1/products?catalog_visibility=catalog&per_page=100&${query}`)).json();
 const variable = (await Promise.all([1, 2, 3].map((page) => api(`type=variable&page=${page}`)))).flat();
 const simple = await api('type=simple&min_price=1000&stock_status=instock');
 const two = variable.find((p) => p.is_purchasable && p.attributes.filter((a) => a.has_variations && a.terms.length > 1).length === 2 && p.variations.length > 3);
@@ -238,7 +238,44 @@ async function brand() {
   clean(page, 'brand');
 }
 
-const jobs = [listing, plain, phone, product, quick, wishlist, search, brand];
+/** The product of tools/seed/extras.php. */
+async function extras() {
+  const page = await open('/product/test-bed/');
+  const boxes = page.locator('.addons input');
+  check('extras: shown with a price', (await boxes.count()) === 2 && (await page.locator('.addons__item').first().textContent()).includes('199'));
+  await boxes.nth(0).check();
+  await boxes.nth(1).check();
+  check('extras: only one stays marked', !(await boxes.nth(0).isChecked()) && await boxes.nth(1).isChecked());
+  await page.locator('.single_add_to_cart_button').click();
+  await page.locator('.drawer__item').nth(1).waitFor();
+  check('extras: both are in the cart', (await page.locator('.drawer__item').count()) === 2 && (await page.locator('.drawer').textContent()).includes('1,190'));
+  await page.locator('.drawer__close').click();
+  await audit(page, 'product with extras and reviews');
+  clean(page, 'extras');
+  const plainPage = await open('/product/test-bed/', 1300, { javaScriptEnabled: false });
+  await plainPage.locator('.addons input').nth(0).check();
+  await plainPage.locator('.single_add_to_cart_button').click();
+  await plainPage.goto(`${base}/cart/`);
+  check('extras: work without a script', (await plainPage.locator('.cart_item').count()) === 2);
+}
+
+async function reviews() {
+  const page = await open('/product/test-bed/', 390);
+  check('reviews: the average is under the name', (await page.locator('.summary__rating').textContent()).includes('2 חוות דעת'));
+  await page.locator('.summary__rating').click();
+  check('reviews: the link opens the list', await page.locator('.commentlist').isVisible());
+  const color = (n) => page.locator('.rate label').nth(n).evaluate((e) => getComputedStyle(e).color);
+  await page.locator('.rate input').nth(3).check({ force: true });
+  await page.mouse.move(0, 0);
+  check('reviews: four stars are filled', (await color(0)) === (await color(3)) && (await color(3)) !== (await color(4)));
+  await page.locator('.rate input').nth(3).press('ArrowLeft');
+  check('reviews: arrows change the stars', await page.locator('.rate input').nth(4).isChecked() || await page.locator('.rate input').nth(2).isChecked());
+  check('reviews: nothing is wider than the screen', (await wide(page)) <= 0);
+  await audit(page, 'reviews');
+  clean(page, 'reviews');
+}
+
+const jobs = [listing, plain, phone, product, quick, wishlist, search, brand, extras, reviews];
 const only = process.argv[3];
 const queue = jobs.filter((job) => !only || job.name === only);
 await Promise.all([1, 2, 3, 4].map(async () => {

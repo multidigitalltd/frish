@@ -20,6 +20,12 @@ export default function buyForm(root, onPick = () => {}) {
   message.setAttribute('role', 'status');
   form.append(message);
   quantity(form);
+  const extras = [...form.querySelectorAll('[name="frish_addons[]"]')];
+  if (form.querySelector('.addons[data-one]')) {
+    extras.forEach((extra) => extra.addEventListener('change', () => {
+      extras.forEach((other) => { other.checked = extra.checked && other === extra; });
+    }));
+  }
 
   let picked = null;
   const fits = (item, skip) => selects.every((select) => {
@@ -100,7 +106,8 @@ export default function buyForm(root, onPick = () => {}) {
     submit.setAttribute('aria-busy', 'true');
     const count = form.querySelector('input.qty');
     try {
-      await addToCart(picked ? picked.variation_id : Number(submit.value), count ? Number(count.value) || 1 : 1);
+      await addToCart(picked ? picked.variation_id : Number(submit.value), count ? Number(count.value) || 1 : 1, extras.filter((extra) => extra.checked).map((extra) => Number(extra.value)));
+      extras.forEach((extra) => { extra.checked = false; });
       message.textContent = '';
       document.dispatchEvent(new CustomEvent('frish:open-cart', { detail: 'המוצר נוסף לסל' }));
     } catch (error) {

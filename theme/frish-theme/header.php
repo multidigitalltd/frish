@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
 		<?php
 		frish_logo();
 		get_template_part( 'template-parts/search-form' );
-		frish_top_menu();
+		frish_print_menu( 'top', 'frish_top_menu' );
 		if ( '' !== frish_phone_href( 'phone' ) ) :
 			?>
 			<a class="masthead__phone" href="<?php echo esc_url( frish_phone_href( 'phone' ), array( 'tel' ) ); ?>"><span class="screen-reader-text"><?php esc_html_e( 'חיוג אלינו:', 'frish-theme' ); ?> </span><bdi><?php echo esc_html( frish_option( 'phone' ) ); ?></bdi></a>
@@ -42,6 +42,6 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 		<button class="burger" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="<?php esc_attr_e( 'תפריט', 'frish-theme' ); ?>" data-burger><?php frish_icon( 'menu', 24 ); ?></button>
 	</div>
-	<?php frish_primary_menu(); ?>
+	<?php frish_print_menu( 'primary', 'frish_primary_menu' ); ?>
 </header>
 <main id="main" class="site-main" tabindex="-1">

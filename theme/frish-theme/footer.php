@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 <footer class="site-footer">
 	<div class="site-footer__top">
 		<div class="container site-footer__inner">
-			<?php frish_footer_menu(); ?>
+			<?php frish_print_menu( 'footer', 'frish_footer_menu' ); ?>
 			<section class="reach" aria-labelledby="reach-title">
 				<h2 class="reach__title" id="reach-title"><?php esc_html_e( 'נשמח להיות בקשר', 'frish-theme' ); ?></h2>
 				<?php frish_contact_details(); ?>
