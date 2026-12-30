@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FRISH_VERSION', '0.2.0' );
+define( 'FRISH_VERSION', '0.2.1' );
 define( 'FRISH_DIR', get_template_directory() );
 define( 'FRISH_URI', get_template_directory_uri() );
 
