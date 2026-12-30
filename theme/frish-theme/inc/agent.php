@@ -28,8 +28,10 @@ function frish_options(): array {
 }
 
 /**
- * Where each homepage field of an agent is kept: "about_title" is the title of the first about
- * section, and "products_2_title" of the second row of products.
+ * Where each homepage field of an agent is kept: "about_title" is the title of the about section
+ * with the number 1, and "products_2_title" of the row of products with the number 2. The number
+ * stays with a section that was moved, so a change or an undo never reaches another one. The label
+ * counts the sections as they are ordered now, for people.
  *
  * @param string $part Key of FRISH_AGENT_HOME.
  * @return array<string, array{section: int, key: string, field: array<string, mixed>}>
@@ -44,15 +46,16 @@ function frish_agent_home_map( string $part ): array {
 		if ( ! in_array( $type, FRISH_AGENT_HOME[ $part ], true ) ) {
 			continue;
 		}
-		$number = $seen[ $type ] > 1 ? $seen[ $type ] : 0;
+		$prefix = $type . ( 1 === $section['id'] ? '' : '_' . $section['id'] ) . '_';
+		$title  = $types[ $type ]['label'] . ( $seen[ $type ] > 1 ? ' ' . $seen[ $type ] : '' );
 		$shown  = array(
 			'type'  => 'checkbox',
 			'label' => __( 'האזור מוצג באתר', 'frish-theme' ),
 		);
 		foreach ( array( 'enabled' => $shown ) + $types[ $type ]['fields'] as $key => $field ) {
-			$field['label'] = $types[ $type ]['label'] . ( $number ? ' ' . $number : '' ) . ': ' . $field['label'];
+			$field['label'] = $title . ': ' . $field['label'];
 
-			$map[ $type . ( $number ? '_' . $number : '' ) . '_' . $key ] = array(
+			$map[ $prefix . $key ] = array(
 				'section' => $index,
 				'key'     => $key,
 				'field'   => $field,

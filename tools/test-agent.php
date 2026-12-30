@@ -86,6 +86,21 @@ $wanted[2]['enabled']  = false;
 $check( 'only that changed', get_option( FRISH_HOME ) === $wanted, get_option( FRISH_HOME ) );
 $check( 'undo the first after the second', array( 'restored' => true ) === $run( 'undo-home-products', $change ) && array( 'restored' => true ) === $run( 'undo-home-content', $hide ) && get_option( FRISH_HOME ) === $before );
 
+$hidden = array( 'products_enabled' => false );
+$run( 'save-home-products', $hidden );
+$moved               = get_option( FRISH_HOME );
+$moved[3]['enabled'] = false;
+list( $moved[1], $moved[3] ) = array( $moved[3], $moved[1] );
+update_option( FRISH_HOME, frish_clean_sections( $moved ), false );
+$run( 'undo-home-products', $hidden );
+$now = get_option( FRISH_HOME );
+$check( 'undo follows a section that was moved', false === $now[1]['enabled'] && true === $now[3]['enabled'] && 1 === $now[3]['id'], $now );
+$run( 'save-home-products', $hidden );
+unset( $moved[3] );
+update_option( FRISH_HOME, frish_clean_sections( $moved ), false );
+$check( 'and refuses one that was deleted', is_string( $run( 'undo-home-products', $hidden ) ) && ! get_option( FRISH_HOME )[1]['enabled'] );
+update_option( FRISH_HOME, $before, false );
+
 $banner = array(
 	'image'        => 0,
 	'image_mobile' => 0,

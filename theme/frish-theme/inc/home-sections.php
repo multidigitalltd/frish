@@ -394,7 +394,8 @@ function frish_default_sections(): array {
 }
 
 /**
- * Clean the list of homepage sections. Sections of an unknown type are dropped.
+ * Clean the list of homepage sections. Sections of an unknown type are dropped. Each section has a
+ * number that stays with it when it is moved, and that no other section of its type has.
  *
  * @param array<int, mixed> $sections Submitted sections, unslashed.
  * @return array<int, array<string, mixed>>
@@ -402,11 +403,19 @@ function frish_default_sections(): array {
 function frish_clean_sections( array $sections ): array {
 	$types = frish_section_types();
 	$clean = array();
+	$used  = array();
 	foreach ( array_slice( $sections, 0, 40 ) as $section ) {
 		$type = is_array( $section ) && is_string( $section['type'] ?? null ) ? $section['type'] : '';
 		if ( isset( $types[ $type ] ) ) {
+			$id = is_scalar( $section['id'] ?? null ) ? absint( $section['id'] ) : 0;
+			if ( ! $id || in_array( $id, $used[ $type ] ?? array(), true ) ) {
+				$id = max( array( 0, ...( $used[ $type ] ?? array() ) ) ) + 1;
+			}
+			$used[ $type ][] = $id;
+
 			$clean[] = array(
 				'type'    => $type,
+				'id'      => $id,
 				'enabled' => ! empty( $section['enabled'] ),
 			) + frish_clean_fields( $section, $types[ $type ]['fields'] );
 		}
