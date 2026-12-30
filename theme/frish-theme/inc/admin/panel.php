@@ -10,9 +10,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-// Shop managers run the panel too, without being site admins.
-const FRISH_PANEL_CAP = 'edit_others_pages';
-
 /**
  * Add the panel to the admin menu.
  */
@@ -33,10 +30,7 @@ function frish_save_panel(): void {
 	$data   = isset( $_POST['data'] ) ? json_decode( wp_unslash( $_POST['data'] ), true ) : null; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	$status = 'error';
 	if ( is_array( $data ) && is_array( $data['options'] ?? null ) && is_array( $data['home'] ?? null ) ) {
-		update_option( FRISH_OPTIONS, frish_clean_fields( $data['options'], frish_option_fields() ) );
-		update_option( FRISH_HOME, frish_clean_sections( $data['home'] ), false );
-		// The header and the footer are on every page.
-		do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own action.
+		frish_save_site( frish_clean_fields( $data['options'], frish_option_fields() ), frish_clean_sections( $data['home'] ) );
 		$status = 'saved';
 	}
 	wp_safe_redirect( admin_url( 'admin.php?page=frish&status=' . $status ) );

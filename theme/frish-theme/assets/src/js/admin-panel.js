@@ -17,7 +17,7 @@ function home() {
   const select = el('select', { id: 'frp-add-type' }, ...Object.entries(data.types).map(([key, type]) => el('option', { value: key }, type.label)));
   return el('div', {}, view.holder, el('p', { class: 'frp-add' },
     el('label', { for: 'frp-add-type' }, __('אזור חדש:', D)), select,
-    button(__('הוספה', D), () => view.add({ type: select.value, enabled: true, ...blank(data.types[select.value].fields) }))));
+    button(__('הוספה', D), () => view.add({ type: select.value, id: Math.floor(Date.now() / 1000), enabled: true, ...blank(data.types[select.value].fields) }))));
 }
 
 start(
