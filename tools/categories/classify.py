@@ -329,10 +329,12 @@ for pid, product in sorted(products.items()):
                 new.append(slug)
         if pid in FLIGHT:
             new.append('טיולונים-מורשי-עליה-למטוס')
-        if new and (on_sale(product) or 'sale' in old or any(s.endswith('במבצע') for s in old)):
+        # Only a price that is really reduced puts a product on sale.
+        if new and on_sale(product):
             first = new[0]
             new.append('טיולונים-במבצע' if first == 'pushchairs' else 'כיסאות-אוכל-במבצע' if first in ('כסאות-אוכל', 'כיסאות-הגבהה') else SALE[department(first)])
-            why = '' if on_sale(product) else 'מסומן כמבצע בלי מחיר מוזל'
+        elif 'sale' in old or any(s.endswith('במבצע') for s in old):
+            why = 'הוצא ממבצעים: בלי מחיר מוזל'
         if not new:
             why = 'לא שויך'
     result[pid] = list(dict.fromkeys(new))
