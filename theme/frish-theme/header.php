@@ -34,7 +34,7 @@ defined( 'ABSPATH' ) || exit;
 			if ( '' !== frish_phone_href( 'phone' ) ) {
 				frish_cloud_link( frish_phone_href( 'phone' ), 'phone', __( 'חיוג אלינו:', 'frish-theme' ) . ' ' . frish_option( 'phone' ) );
 			}
-			frish_cloud_link( home_url( '/wishlist/' ), 'heart', __( 'מועדפים', 'frish-theme' ) );
+			frish_cloud_link( home_url( '/wishlist/' ), 'heart', __( 'מועדפים', 'frish-theme' ), 'wish' );
 			if ( function_exists( 'wc_get_cart_url' ) ) {
 				frish_cloud_link( wc_get_cart_url(), 'cart', __( 'סל הקניות', 'frish-theme' ), 'cart' );
 			}

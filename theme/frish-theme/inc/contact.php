@@ -120,14 +120,19 @@ function frish_contact_process( array $data ): string {
 		return 'limited';
 	}
 
-	$to   = sanitize_email( frish_option( 'contact_recipient' ) );
-	$body = sprintf(
+	$about = absint( frish_contact_field( $data, 'product' ) );
+	$about = $about && 'product' === get_post_type( $about ) && 'publish' === get_post_status( $about ) ? $about : 0;
+	$to    = sanitize_email( frish_option( 'contact_recipient' ) );
+	$body  = sprintf(
 		/* translators: 1: name, 2: email, 3: phone. */
 		__( "שם: %1\$s\nאימייל: %2\$s\nטלפון: %3\$s", 'frish-theme' ),
 		$name,
 		$email,
 		$phone
 	);
+	if ( $about ) {
+		$body .= "\n" . __( 'מוצר:', 'frish-theme' ) . ' ' . html_entity_decode( get_the_title( $about ), ENT_QUOTES ) . "\n" . get_permalink( $about );
+	}
 	$sent = wp_mail( $to ? $to : get_option( 'admin_email' ), __( 'פנייה חדשה מהאתר', 'frish-theme' ), $body, array( 'Reply-To: ' . $email ) );
 	return $sent ? 'sent' : 'error';
 }
@@ -184,6 +189,9 @@ function frish_contact_form(): void {
 		<h2 class="contact-form__title" id="contact-title"><?php esc_html_e( 'יצירת', 'frish-theme' ); ?> <span><?php esc_html_e( 'קשר', 'frish-theme' ); ?></span></h2>
 		<input type="hidden" name="action" value="<?php echo esc_attr( FRISH_CONTACT_ACTION ); ?>">
 		<input type="hidden" name="token" value="<?php echo esc_attr( wp_create_nonce( FRISH_CONTACT_ACTION ) ); ?>">
+		<?php if ( is_singular( 'product' ) ) : ?>
+			<input type="hidden" name="product" value="<?php echo absint( get_queried_object_id() ); ?>">
+		<?php endif; ?>
 		<div hidden><label><?php esc_html_e( 'נא להשאיר ריק', 'frish-theme' ); ?> <input type="text" name="company" tabindex="-1" autocomplete="off"></label></div>
 		<div class="contact-form__fields">
 			<?php foreach ( frish_contact_fields() as $key => $field ) : ?>

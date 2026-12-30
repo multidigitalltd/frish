@@ -1,0 +1,24 @@
+/* A row of products that scrolls sideways. */
+.section-title { display: flex; align-items: flex-start; margin: 0 0 24px; font: 400 3.5rem/1.15 var(--font-hand); }
+.section-title .icon { width: 27px; margin: 2px 4px 0; color: var(--blue); }
+.accent { color: var(--rose); }
+.row__track { gap: 24px; }
+.row__track > li { width: calc((100% - 72px) / 4); }
+.row > .carousel__buttons .carousel__button { top: 220px; }
+.row .carousel__button--prev { inset-inline-start: -26px; }
+.row .carousel__button--next { inset-inline-end: -26px; }
+@media (max-width: 1399px) {
+  .row .carousel__button { background: var(--cream); }
+  .row .carousel__button--prev { inset-inline-start: 4px; }
+  .row .carousel__button--next { inset-inline-end: 4px; }
+}
+@media (max-width: 1100px) {
+  .row__track > li { width: calc((100% - 48px) / 3); }
+}
+@media (max-width: 767px) {
+  .section-title { margin-bottom: 18px; font-size: 2.5rem; }
+  .row__track { gap: 14px; }
+  .row__track > li { width: 46%; }
+  /* Swiped on a phone, where the buttons would cover the products. */
+  .row .carousel__button { display: none; }
+}

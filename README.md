@@ -10,6 +10,7 @@
 - `npm ci && npm run build` בונה את `assets/src` אל `assets/dist`. `npm run zip` יוצר ZIP להתקנה בתיקייה `dist`.
 - `composer install && vendor/bin/phpcs` בודק תקן קוד.
 - `node tools/test-browser.mjs URL` בודק הידר, תפריט, חיפוש, טופס, ניהול ונגישות. דורש Playwright ואתר מקומי עם admin/admin.
+- `node tools/test-shop.mjs URL` בודק קטגוריה, סינון, מוצר, תצוגה מהירה, מועדפים וחיפוש באותו אתר מקומי. אפשר להוסיף שם של בדיקה אחת.
 - `node tools/test-home.mjs URL` בודק את עמוד הבית ואת לוח הניהול באותו אתר מקומי, ומחזיר בסוף את המצב הקודם.
 - `wp eval-file tools/seed/seed.php DATA_DIR` ממלא אתר מקומי מהנתונים הציבוריים של האתר.
 - `wp eval-file tools/seed/compare-menu.php HEADER.html` משווה את התפריט לקישורים של התפריט הישן.

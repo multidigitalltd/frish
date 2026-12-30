@@ -32,7 +32,9 @@ function frish_cloud_link( string $url, string $icon, string $label, string $ext
 	<a class="cloud" href="<?php echo esc_url( $url, array( 'http', 'https', 'tel' ) ); ?>">
 		<?php frish_icon( $icon, 22 ); ?>
 		<span class="screen-reader-text"><?php echo esc_html( $label ); ?></span>
-		<?php if ( 'cart' === $extra ) : ?>
+		<?php if ( 'wish' === $extra ) : ?>
+			<span class="cloud__count" data-wish-count hidden></span>
+		<?php elseif ( 'cart' === $extra ) : ?>
 			<span class="cloud__count" data-cart-count="<?php echo esc_url( rest_url( 'wc/store/v1/cart' ) ); ?>" hidden></span>
 		<?php endif; ?>
 	</a>

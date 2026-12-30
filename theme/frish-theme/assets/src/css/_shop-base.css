@@ -1,0 +1,6 @@
+/* Shared by the listings and the product page. */
+.woocommerce-breadcrumb { margin-bottom: 20px; font-size: 1rem; }
+.woocommerce-breadcrumb a { color: inherit; }
+:is(.woocommerce-message, .woocommerce-info, .woocommerce-error) { margin: 0 0 20px; padding: 14px 20px; border-radius: 12px; background: #f7ebe9; list-style: none; }
+.woocommerce-error { background: #fdeaea; color: #6d0f0f; }
+.woocommerce-message .button { margin-inline-end: 12px; font-weight: 600; }

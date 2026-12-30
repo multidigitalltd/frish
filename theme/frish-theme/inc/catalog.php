@@ -1,0 +1,342 @@
+<?php
+/**
+ * Product listings: filters, order and titles.
+ *
+ * Filters are plain form fields handled by WooCommerce's own product query, so every filtered
+ * page has an address that can be shared and works without JavaScript.
+ *
+ * @package Frish
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+// Divides into rows of 3 on a computer and 2 on a phone.
+add_filter( 'loop_shop_per_page', static fn() => 24, 20 );
+
+/**
+ * Join the checkboxes of a form that was sent without JavaScript into the short address the
+ * queries read: cats[]=5&cats[]=7 becomes cats=5,7.
+ */
+function frish_join_filters(): void {
+	// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Public listing.
+	if ( is_admin() || ! isset( $_SERVER['REQUEST_URI'] ) ) {
+		return;
+	}
+	$joined = array();
+	foreach ( array( 'cats', 'filter_product_brand' ) as $key ) {
+		if ( isset( $_GET[ $key ] ) && is_array( $_GET[ $key ] ) ) {
+			$joined[ $key ] = implode( ',', array_filter( array_map( 'absint', $_GET[ $key ] ) ) );
+		}
+	}
+	if ( ! $joined ) {
+		return;
+	}
+	$keep = array_filter( array_merge( map_deep( wp_unslash( $_GET ), 'sanitize_text_field' ), $joined ), static fn( $value ) => is_string( $value ) && '' !== $value );
+	$path = strtok( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '?' );
+	wp_safe_redirect( home_url( $path ) . '?' . http_build_query( $keep ) );
+	exit;
+	// phpcs:enable
+}
+add_action( 'wp_loaded', 'frish_join_filters' );
+
+/**
+ * A text value from the address, or empty.
+ *
+ * @param string $key Parameter name.
+ */
+function frish_query_value( string $key ): string {
+	return isset( $_GET[ $key ] ) && is_string( $_GET[ $key ] ) ? sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public listing.
+}
+
+/**
+ * Term IDs chosen in a filter.
+ *
+ * @param string $key cats or filter_product_brand.
+ * @return int[]
+ */
+function frish_chosen_terms( string $key ): array {
+	return array_values( array_unique( array_filter( array_map( 'absint', explode( ',', frish_query_value( $key ) ) ) ) ) );
+}
+
+/**
+ * Apply the category filter. WooCommerce itself applies brand and price.
+ *
+ * @param array $tax_query Taxonomy conditions of the product query.
+ * @return array
+ */
+function frish_category_filter( $tax_query ) {
+	$chosen = is_admin() ? array() : frish_chosen_terms( 'cats' );
+	if ( $chosen ) {
+		$tax_query[] = array(
+			'taxonomy' => 'product_cat',
+			'field'    => 'term_id',
+			'terms'    => $chosen,
+		);
+	}
+	return $tax_query;
+}
+add_filter( 'woocommerce_product_query_tax_query', 'frish_category_filter' );
+
+/**
+ * Apply the sale filter. After the search, which also sets the list of products.
+ *
+ * @param WP_Query $query Main query.
+ */
+function frish_sale_filter( $query ): void {
+	if ( is_admin() || ! $query->is_main_query() || '1' !== frish_query_value( 'sale' ) || ! ( $query->is_post_type_archive( 'product' ) || $query->is_tax( get_object_taxonomies( 'product' ) ) ) ) {
+		return;
+	}
+	$ids   = wc_get_product_ids_on_sale();
+	$found = array_filter( (array) $query->get( 'post__in' ) );
+	$ids   = $found ? array_values( array_intersect( $found, $ids ) ) : $ids;
+	$query->set( 'post__in', $ids ? $ids : array( 0 ) );
+}
+add_action( 'pre_get_posts', 'frish_sale_filter', 30 );
+
+/**
+ * Whether the visitor has filtered this page.
+ */
+function frish_is_filtered(): bool {
+	foreach ( array( 'cats', 'filter_product_brand', 'min_price', 'max_price', 'sale' ) as $key ) {
+		if ( '' !== frish_query_value( $key ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Keep the endless combinations of filters and orders out of search engines.
+ *
+ * @param array $robots Robots directives.
+ * @return array
+ */
+function frish_filtered_robots( $robots ) {
+	if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) && ( frish_is_filtered() || '' !== frish_query_value( 'orderby' ) ) ) {
+		$robots['noindex'] = true;
+		$robots['follow']  = true;
+	}
+	return $robots;
+}
+add_filter( 'wp_robots', 'frish_filtered_robots' );
+
+/**
+ * IDs of every product in this listing, before the visitor's filters.
+ *
+ * @return int[]
+ */
+function frish_listing_ids(): array {
+	if ( is_search() ) {
+		return frish_search_ids( get_search_query( false ), 500, (string) get_query_var( 'product_cat' ) );
+	}
+	$hide   = 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) ? array( 'exclude-from-catalog', 'outofstock' ) : array( 'exclude-from-catalog' );
+	$hidden = array_values( array_filter( array_intersect_key( wc_get_product_visibility_term_ids(), array_flip( $hide ) ) ) );
+	$tax    = array();
+	if ( $hidden ) {
+		$tax[] = array(
+			'taxonomy' => 'product_visibility',
+			'field'    => 'term_taxonomy_id',
+			'terms'    => $hidden,
+			'operator' => 'NOT IN',
+		);
+	}
+	if ( is_product_taxonomy() ) {
+		$tax[] = array(
+			'taxonomy' => get_queried_object()->taxonomy,
+			'field'    => 'term_id',
+			'terms'    => get_queried_object_id(),
+		);
+	}
+	return array_map(
+		'absint',
+		get_posts(
+			array(
+				'post_type'      => 'product',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				'tax_query'      => $tax, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Cached by frish_facets().
+			)
+		)
+	);
+}
+
+/**
+ * What can be filtered on this page: the products of every category and brand, how many are on
+ * sale, and the price range.
+ *
+ * @return array{terms: array<string, array<int, int>>, sale: int, min: int, max: int}
+ */
+function frish_facets(): array {
+	global $wpdb;
+	static $facets = null;
+	if ( null !== $facets ) {
+		return $facets;
+	}
+	$key = 'frish_facets_' . md5( ( is_product_taxonomy() ? get_queried_object_id() : '' ) . '|' . WC_Cache_Helper::get_transient_version( 'product' ) . WC_Cache_Helper::get_transient_version( 'product_query' ) );
+	// Searches are endless, so only shop, category and brand pages are kept.
+	$facets = is_search() ? false : get_transient( $key );
+	if ( is_array( $facets ) ) {
+		return $facets;
+	}
+
+	$ids    = frish_listing_ids();
+	$facets = array(
+		'terms' => array(),
+		'sale'  => count( array_intersect( $ids, wc_get_product_ids_on_sale() ) ),
+		'min'   => 0,
+		'max'   => 0,
+	);
+	if ( $ids ) {
+		$id_list = implode( ',', $ids );
+		// phpcs:disable WordPress.DB.PreparedSQL, WordPress.DB.DirectDatabaseQuery -- IDs are integers; cached below.
+		$rows  = $wpdb->get_results(
+			"SELECT tt.taxonomy, tt.term_id, COUNT( DISTINCT r.object_id ) AS products
+			FROM {$wpdb->term_relationships} r
+			INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = r.term_taxonomy_id
+			WHERE r.object_id IN ({$id_list}) AND tt.taxonomy IN ('product_cat', 'product_brand')
+			GROUP BY tt.taxonomy, tt.term_id"
+		);
+		$price = $wpdb->get_row( "SELECT MIN( min_price ) AS low, MAX( max_price ) AS high FROM {$wpdb->prefix}wc_product_meta_lookup WHERE product_id IN ({$id_list}) AND max_price > 0" );
+		// phpcs:enable
+		foreach ( $rows as $row ) {
+			$facets['terms'][ $row->taxonomy ][ (int) $row->term_id ] = (int) $row->products;
+		}
+		$facets['min'] = (int) floor( (float) $price->low );
+		$facets['max'] = (int) ceil( (float) $price->high );
+	}
+	if ( ! is_search() ) {
+		set_transient( $key, $facets, DAY_IN_SECONDS );
+	}
+	return $facets;
+}
+
+/**
+ * Category choices on this page: everything under the category, or under the whole shop.
+ *
+ * @param array<int, int> $counts Products by category in this listing.
+ * @return array<int, array{value: int, label: string, depth: int, checked: bool}>
+ */
+function frish_category_choices( array $counts ): array {
+	$chosen   = frish_chosen_terms( 'cats' );
+	$terms    = get_terms( array( 'taxonomy' => 'product_cat' ) );
+	$children = array();
+	foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+		$children[ $term->parent ][] = $term;
+	}
+	$list    = static function ( int $parent_id, int $depth ) use ( &$list, $children, $counts, $chosen ): array {
+		$choices = array();
+		foreach ( $children[ $parent_id ] ?? array() as $term ) {
+			$below = $list( $term->term_id, $depth + 1 );
+			if ( $below || isset( $counts[ $term->term_id ] ) ) {
+				$choices[] = array(
+					'value'   => $term->term_id,
+					'label'   => $term->name,
+					'depth'   => $depth,
+					'checked' => in_array( $term->term_id, $chosen, true ),
+				);
+				$choices   = array_merge( $choices, $below );
+			}
+		}
+		return $choices;
+	};
+	$choices = $list( is_product_category() ? get_queried_object_id() : 0, 0 );
+	// The whole shop has more than a hundred categories, so only the departments are offered there.
+	return count( $choices ) > 60 ? array_values( array_filter( $choices, static fn( $choice ) => 0 === $choice['depth'] || $choice['checked'] ) ) : $choices;
+}
+
+/**
+ * Filter groups to print.
+ *
+ * @return array<int, array{name: string, label: string, choices: array}>
+ */
+function frish_filter_groups(): array {
+	$counts = frish_facets()['terms'];
+	$brands = array();
+	if ( ! empty( $counts['product_brand'] ) && ! is_tax( 'product_brand' ) ) {
+		$chosen = frish_chosen_terms( 'filter_product_brand' );
+		$terms  = get_terms(
+			array(
+				'taxonomy' => 'product_brand',
+				'include'  => array_keys( $counts['product_brand'] ),
+			)
+		);
+		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+			$brands[] = array(
+				'value'   => $term->term_id,
+				'label'   => $term->name,
+				'depth'   => 0,
+				'checked' => in_array( $term->term_id, $chosen, true ),
+			);
+		}
+	}
+	$groups = array(
+		array(
+			'name'    => 'cats',
+			'label'   => __( 'קטגוריה', 'frish-theme' ),
+			'choices' => frish_category_choices( $counts['product_cat'] ?? array() ),
+		),
+		array(
+			'name'    => 'filter_product_brand',
+			'label'   => __( 'מותג', 'frish-theme' ),
+			'choices' => $brands,
+		),
+	);
+	// A single choice that is not chosen filters nothing.
+	return array_filter( $groups, static fn( $group ) => count( $group['choices'] ) > 1 || array_filter( array_column( $group['choices'], 'checked' ) ) );
+}
+
+/**
+ * Address of this listing without filters or page number.
+ */
+function frish_listing_url(): string {
+	if ( is_search() ) {
+		return home_url( '/' );
+	}
+	$link = is_product_taxonomy() ? get_term_link( get_queried_object() ) : wc_get_page_permalink( 'shop' );
+	return is_wp_error( $link ) ? home_url( '/' ) : $link;
+}
+
+/**
+ * Fields that keep a search while it is filtered.
+ *
+ * @return array<string, string>
+ */
+function frish_listing_fields(): array {
+	return is_search() ? array_filter(
+		array(
+			's'           => get_search_query( false ),
+			'post_type'   => 'product',
+			'product_cat' => (string) get_query_var( 'product_cat' ),
+		)
+	) : array();
+}
+
+/**
+ * Orders offered to the visitor.
+ *
+ * @return array<string, string>
+ */
+function frish_orders(): array {
+	return array(
+		''           => __( 'סדר מומלץ', 'frish-theme' ),
+		'date'       => __( 'החדשים ביותר', 'frish-theme' ),
+		'popularity' => __( 'הנמכרים ביותר', 'frish-theme' ),
+		'price'      => __( 'מחיר: מהנמוך לגבוה', 'frish-theme' ),
+		'price-desc' => __( 'מחיר: מהגבוה לנמוך', 'frish-theme' ),
+	);
+}
+
+/**
+ * From the cheapest up, products without a price come last and not first.
+ *
+ * @param array $clauses Parts of the query.
+ * @return array
+ */
+function frish_priceless_last( $clauses ) {
+	if ( str_contains( $clauses['orderby'], 'wc_product_meta_lookup.min_price ASC' ) ) {
+		$clauses['orderby'] = ' COALESCE( wc_product_meta_lookup.min_price, 0 ) = 0,' . $clauses['orderby'];
+	}
+	return $clauses;
+}
+add_filter( 'posts_clauses', 'frish_priceless_last', 20 );

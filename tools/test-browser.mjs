@@ -91,7 +91,7 @@ async function mobile() {
 
 async function search() {
   const { page, errors } = await start(1440, 900);
-  const input = page.locator('.search__input');
+  const input = page.locator('.searchbox__input');
   const results = page.locator('[data-search-results] a.live__product');
   await input.pressSequentially('עגלת', { delay: 20 });
   await results.first().waitFor({ timeout: 8000 }).catch(() => {});
@@ -106,10 +106,10 @@ async function search() {
   const some = await api(new URLSearchParams({ q: 'תינוק', product_cat: 'strollers' }));
   const wrong = await api(new URLSearchParams({ q: 'תינוק', product_cat: 'no-such' }));
   check('search: a category narrows the results', all.products.length > 0 && JSON.stringify(all.products) !== JSON.stringify(some.products) && !wrong.products.length);
-  await page.locator('.search__category').selectOption({ index: 1 });
+  await page.locator('.searchbox__category').selectOption({ index: 1 });
   await input.press('Enter');
   await page.waitForLoadState('load');
-  check('search: results page keeps the category', page.url().includes('product_cat=strollers') && (await page.locator('.search__category').inputValue()) === 'strollers' && (await page.locator('li.product').count()) > 0, page.url());
+  check('search: results page keeps the category', page.url().includes('product_cat=strollers') && (await page.locator('.searchbox__category').inputValue()) === 'strollers' && (await page.locator('.grid > li').count()) > 0, page.url());
   check('search: no errors', !errors.length, errors.join(' | '));
 }
 

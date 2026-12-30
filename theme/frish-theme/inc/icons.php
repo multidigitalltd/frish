@@ -28,6 +28,8 @@ function frish_icon( string $name, int $size = 24 ): void {
 		'play'   => array( '0 0 24 24', '<path d="M8 5v14l11-7z"/>' ),
 		'love'   => array( '0 0 30 30', '<path d="M13 27C6 23 .5 17 2.500 10.500 4.200 5 10.500 5.200 12.700 9.800 14.200 4 21 .800 25.500 4.800 30.500 9.500 24.500 20 13 27Z"/>' ),
 		'star'   => array( '0 0 24 24', '<path d="m12 2 3.100 6.300 6.900 1-5 4.900 1.200 6.900-6.200-3.300-6.200 3.300L7 14.200l-5-4.900 6.900-1z"/>' ),
+		'filter' => array( '0 0 24 24', '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></g>' ),
+		'eye'    => array( '0 0 24 24', '<g fill="none" stroke="currentColor" stroke-width="1.800"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></g>' ),
 		'close'  => array( '0 0 24 24', '<path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="m5 5 14 14M19 5 5 19"/>' ),
 	);
 	if ( ! isset( $icons[ $name ] ) ) {

@@ -80,7 +80,23 @@ function frish_font_face_css(): string {
 }
 
 /**
- * Enqueue the global bundle.
+ * Name of the bundle this page needs besides the global one.
+ */
+function frish_page_bundle(): string {
+	if ( is_front_page() ) {
+		return 'home';
+	}
+	if ( ! function_exists( 'is_shop' ) ) {
+		return '';
+	}
+	if ( is_product() ) {
+		return 'product';
+	}
+	return is_shop() || is_product_taxonomy() || is_page( 'wishlist' ) ? 'shop' : '';
+}
+
+/**
+ * Enqueue the global bundle, and the page's own.
  */
 function frish_enqueue(): void {
 	$css = frish_asset( 'css', 'base' );
@@ -96,15 +112,14 @@ function frish_enqueue(): void {
 	if ( $js ) {
 		wp_enqueue_script( 'frish-base', $js['url'], array(), $js['ver'], $args );
 	}
-	if ( is_front_page() ) {
-		$css = frish_asset( 'css', 'home' );
-		$js  = frish_asset( 'js', 'home' );
-		if ( $css ) {
-			wp_enqueue_style( 'frish-home', $css['url'], array( 'frish-base' ), $css['ver'] );
-		}
-		if ( $js ) {
-			wp_enqueue_script( 'frish-home', $js['url'], array(), $js['ver'], $args );
-		}
+	$page = frish_page_bundle();
+	$css  = '' === $page ? null : frish_asset( 'css', $page );
+	$js   = '' === $page ? null : frish_asset( 'js', $page );
+	if ( $css ) {
+		wp_enqueue_style( 'frish-page', $css['url'], array( 'frish-base' ), $css['ver'] );
+	}
+	if ( $js ) {
+		wp_enqueue_script( 'frish-page', $js['url'], array(), $js['ver'], $args );
 	}
 }
 add_action( 'wp_enqueue_scripts', 'frish_enqueue' );
@@ -119,13 +134,16 @@ function frish_js_class(): void {
 add_action( 'wp_head', 'frish_js_class', 0 );
 
 /**
- * The homepage adds to the cart with the theme's own script, so WooCommerce's jQuery scripts
- * are not needed there. The order attribution script stays.
+ * The pages of the shop use the theme's own scripts, so WooCommerce's jQuery scripts are not
+ * needed there. The order attribution script stays. Some are added while the page is printed, so
+ * this runs again before the footer.
  */
-function frish_trim_home_scripts(): void {
-	if ( is_front_page() ) {
-		wp_dequeue_script( 'wc-add-to-cart' );
-		wp_dequeue_script( 'woocommerce' );
+function frish_trim_shop_scripts(): void {
+	if ( '' !== frish_page_bundle() ) {
+		foreach ( array( 'wc-add-to-cart', 'woocommerce', 'wc-single-product', 'wc-add-to-cart-variation' ) as $handle ) {
+			wp_dequeue_script( $handle );
+		}
 	}
 }
-add_action( 'wp_enqueue_scripts', 'frish_trim_home_scripts', 20 );
+add_action( 'wp_enqueue_scripts', 'frish_trim_shop_scripts', 20 );
+add_action( 'wp_footer', 'frish_trim_shop_scripts', 5 );
