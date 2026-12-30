@@ -46,6 +46,8 @@ const two = variable.find((p) => p.is_purchasable && p.attributes.filter((a) => 
 const one = variable.find((p) => p.is_purchasable && p.attributes.length === 1 && p.attributes[0].terms.length > 2);
 const priceless = (await Promise.all([1, 2, 3, 4].map((page) => api(`type=simple&page=${page}`)))).flat().find((p) => !p.is_purchasable);
 
+const plainName = (p) => p.name.replace(/&[^;]+;/g, ' ').split(/\s+/).slice(0, 4).join(' ');
+
 async function listing() {
   const page = await open(category);
   await audit(page, 'category');
@@ -73,8 +75,6 @@ async function listing() {
   // A product with several prices counts by its whole range, so only its cheapest price is compared.
   const list = await prices(page);
   check('filter: price range and order', list.length > 1 && list[list.length - 1] >= 100 && list.every((p, i) => p <= 300 && (!i || p >= list[i - 1])), list.join(','));
-  const cheap = await open(`${category}?orderby=price`);
-  check('order: products without a price are not first', (await cheap.locator('.grid .price').first().locator('.price-ask').count()) === 0);
   await page.goBack();
   await page.waitForLoadState();
   check('filter: back returns to the earlier list', !page.url().includes('orderby'));
@@ -153,6 +153,15 @@ async function product() {
   const ask = await open(priceless.permalink);
   check('no price: no cart button', (await ask.locator('.single_add_to_cart_button').count()) === 0);
   check('no price: a phone link and a form that knows the product', (await ask.locator('.ask a[href^="tel:"]').count()) === 1 && (await ask.locator('#contact [name="product"]').inputValue()) === String(priceless.id));
+  check('no price: kept out of search engines', (await ask.locator('meta[name="robots"]').getAttribute('content')).includes('noindex'));
+  const cards = await (await ask.request.get(`${base}/wp-json/frish/v1/cards?ids=${priceless.id},${simple[0].id}`)).json();
+  const live = await (await ask.request.get(`${base}/wp-json/frish/v1/search?q=${encodeURIComponent(plainName(priceless))}`)).json();
+  const found = await open(`/?s=${encodeURIComponent(plainName(priceless))}&post_type=product`);
+  const hidden = (await ask.locator(`.row [data-wish="${priceless.id}"]`).count()) + (await found.locator(`.grid [data-wish="${priceless.id}"]`).count());
+  check('no price: not in lists, search or the wishlist', cards.ids.join() === String(simple[0].id) && !live.products.some((p) => p.url === priceless.permalink) && !hidden);
+  const whole = await open('/shop/?orderby=price');
+  const priced = (await Promise.all(Array.from({ length: 20 }, (x, i) => i + 1).map((n) => api(`page=${n}`)))).flat().filter((p) => p.is_purchasable || p.prices.price !== '0');
+  check('no price: the shop holds only products with a price', (await total(whole)) === priced.length && (await whole.locator('.price-ask').count()) === 0, `${await total(whole)}/${priced.length}`);
   await audit(ask, 'product without a price');
   clean(ask, 'no price');
 

@@ -110,6 +110,7 @@ function frish_section_products( array $section, bool $on_sale = false ): array 
 		'limit'        => $section['count'],
 		'orderby'      => 'date',
 		'order'        => 'DESC',
+		'frish_priced' => true,
 	);
 	$sale = $on_sale ? wc_get_product_ids_on_sale() : array();
 	if ( 'products' === $section['source'] ) {
@@ -137,13 +138,16 @@ function frish_section_products( array $section, bool $on_sale = false ): array 
 }
 
 /**
- * Let a product query ask for products that have an image.
+ * Let a product query ask for products that have a price, or an image.
  *
  * @param array<string, mixed> $query Arguments of the WP_Query.
  * @param array<string, mixed> $args  Arguments of the product query.
  * @return array<string, mixed>
  */
-function frish_products_with_image( $query, $args ) {
+function frish_product_query_args( $query, $args ) {
+	if ( ! empty( $args['frish_priced'] ) ) {
+		$query['frish_priced'] = true;
+	}
 	if ( ! empty( $args['frish_with_image'] ) ) {
 		$query['meta_query'][] = array(
 			'key'     => '_thumbnail_id',
@@ -154,7 +158,7 @@ function frish_products_with_image( $query, $args ) {
 	}
 	return $query;
 }
-add_filter( 'woocommerce_product_data_store_cpt_get_products_query', 'frish_products_with_image', 10, 2 );
+add_filter( 'woocommerce_product_data_store_cpt_get_products_query', 'frish_product_query_args', 10, 2 );
 
 /**
  * Brands that have a logo and products, those with the most products first.
@@ -174,7 +178,7 @@ function frish_brands( int $count ): array {
 	$brands = array();
 	foreach ( is_array( $terms ) ? $terms : array() as $term ) {
 		$logo = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
-		if ( $logo && count( $brands ) < $count ) {
+		if ( $logo && count( $brands ) < $count && frish_term_has_products( $term ) ) {
 			$brands[] = array(
 				'name' => $term->name,
 				'url'  => (string) get_term_link( $term ),

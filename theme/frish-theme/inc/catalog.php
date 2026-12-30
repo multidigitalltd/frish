@@ -106,13 +106,16 @@ function frish_is_filtered(): bool {
 }
 
 /**
- * Keep the endless combinations of filters and orders out of search engines.
+ * Keep out of search engines the endless combinations of filters and orders, and products that
+ * have no price.
  *
  * @param array $robots Robots directives.
  * @return array
  */
 function frish_filtered_robots( $robots ) {
-	if ( function_exists( 'is_shop' ) && ( is_shop() || is_product_taxonomy() ) && ( frish_is_filtered() || '' !== frish_query_value( 'orderby' ) ) ) {
+	$product  = is_singular( 'product' ) ? wc_get_product( get_queried_object_id() ) : null;
+	$filtered = ( is_shop() || is_product_taxonomy() ) && ( frish_is_filtered() || '' !== frish_query_value( 'orderby' ) );
+	if ( $filtered || ( $product && ! frish_has_price( $product ) ) ) {
 		$robots['noindex'] = true;
 		$robots['follow']  = true;
 	}
@@ -151,11 +154,13 @@ function frish_listing_ids(): array {
 		'absint',
 		get_posts(
 			array(
-				'post_type'      => 'product',
-				'posts_per_page' => -1,
-				'fields'         => 'ids',
-				'no_found_rows'  => true,
-				'tax_query'      => $tax, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Cached by frish_facets().
+				'post_type'        => 'product',
+				'posts_per_page'   => -1,
+				'fields'           => 'ids',
+				'no_found_rows'    => true,
+				'frish_priced'     => true,
+				'suppress_filters' => false,
+				'tax_query'        => $tax, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Cached by frish_facets().
 			)
 		)
 	);
@@ -173,7 +178,7 @@ function frish_facets(): array {
 	if ( null !== $facets ) {
 		return $facets;
 	}
-	$key = 'frish_facets_' . md5( ( is_product_taxonomy() ? get_queried_object_id() : '' ) . '|' . WC_Cache_Helper::get_transient_version( 'product' ) . WC_Cache_Helper::get_transient_version( 'product_query' ) );
+	$key = 'frish_facets_' . md5( FRISH_VERSION . ( is_product_taxonomy() ? get_queried_object_id() : '' ) . '|' . WC_Cache_Helper::get_transient_version( 'product' ) . WC_Cache_Helper::get_transient_version( 'product_query' ) );
 	// Searches are endless, so only shop, category and brand pages are kept.
 	$facets = is_search() ? false : get_transient( $key );
 	if ( is_array( $facets ) ) {
@@ -328,15 +333,74 @@ function frish_orders(): array {
 }
 
 /**
- * From the cheapest up, products without a price come last and not first.
+ * Products without a price stay out of the shop until one is set. This applies to the visitor's
+ * listing and to queries that ask for it, so stock and price tools still find every product.
  *
- * @param array $clauses Parts of the query.
+ * @param array    $clauses Parts of the query.
+ * @param WP_Query $query   Query.
  * @return array
  */
-function frish_priceless_last( $clauses ) {
-	if ( str_contains( $clauses['orderby'], 'wc_product_meta_lookup.min_price ASC' ) ) {
-		$clauses['orderby'] = ' COALESCE( wc_product_meta_lookup.min_price, 0 ) = 0,' . $clauses['orderby'];
+function frish_only_priced( $clauses, $query ) {
+	global $wpdb;
+	$listing = ! is_admin() && $query->is_main_query() && ! $query->is_singular() && 'product_query' === $query->get( 'wc_query' );
+	if ( $listing || $query->get( 'frish_priced' ) ) {
+		$clauses['where'] .= " AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}wc_product_meta_lookup priced WHERE priced.product_id = {$wpdb->posts}.ID AND priced.min_price > 0 )";
 	}
 	return $clauses;
 }
-add_filter( 'posts_clauses', 'frish_priceless_last', 20 );
+add_filter( 'posts_clauses', 'frish_only_priced', 20, 2 );
+
+/**
+ * Keep products without a price out of related products, the wishlist and any other list.
+ *
+ * @param bool $visible    Whether customers may see the product in lists.
+ * @param int  $product_id Product ID.
+ */
+function frish_visible_if_priced( $visible, $product_id ): bool {
+	$product = $visible && ! is_admin() ? wc_get_product( $product_id ) : null;
+	return $product ? frish_has_price( $product ) : (bool) $visible;
+}
+add_filter( 'woocommerce_product_is_visible', 'frish_visible_if_priced', 10, 2 );
+
+/**
+ * Whether a category, with its subcategories, or a brand has a product with a price.
+ *
+ * @param WP_Term $term Category or brand.
+ */
+function frish_term_has_products( WP_Term $term ): bool {
+	global $wpdb;
+	static $filled = null;
+	if ( null === $filled ) {
+		$key    = 'frish_filled_' . md5( FRISH_VERSION . WC_Cache_Helper::get_transient_version( 'product' ) );
+		$filled = get_transient( $key );
+		if ( ! is_array( $filled ) ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Cached below.
+			$filled = $wpdb->get_col(
+				"SELECT DISTINCT tt.term_id
+				FROM {$wpdb->term_taxonomy} tt
+				INNER JOIN {$wpdb->term_relationships} r ON r.term_taxonomy_id = tt.term_taxonomy_id
+				INNER JOIN {$wpdb->posts} p ON p.ID = r.object_id AND p.post_type = 'product' AND p.post_status = 'publish'
+				INNER JOIN {$wpdb->prefix}wc_product_meta_lookup l ON l.product_id = p.ID AND l.min_price > 0
+				WHERE tt.taxonomy IN ('product_cat', 'product_brand')"
+			);
+			$filled = array_fill_keys( array_map( 'absint', $filled ), true );
+			foreach ( array_keys( $filled ) as $id ) {
+				$filled += array_fill_keys( get_ancestors( $id, 'product_cat', 'taxonomy' ), true );
+			}
+			set_transient( $key, $filled, DAY_IN_SECONDS );
+		}
+	}
+	return isset( $filled[ $term->term_id ] );
+}
+
+/**
+ * Leave products without a price out of WordPress's sitemap.
+ *
+ * @param array  $args      Query arguments.
+ * @param string $post_type Post type.
+ * @return array
+ */
+function frish_sitemap_priced( $args, $post_type ) {
+	return 'product' === $post_type ? array( 'frish_priced' => true ) + $args : $args;
+}
+add_filter( 'wp_sitemaps_posts_query_args', 'frish_sitemap_priced', 10, 2 );

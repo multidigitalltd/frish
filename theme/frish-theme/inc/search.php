@@ -100,7 +100,7 @@ function frish_search_ids( string $phrase, int $limit = 500, string $slug = '' )
 					INNER JOIN {$wpdb->posts} v ON v.ID = l.product_id AND v.post_type = 'product_variation'
 					WHERE l.sku LIKE %s
 				) m ON m.ID = p.ID
-				WHERE p.post_type = 'product' AND p.post_status = 'publish'
+				WHERE p.post_type = 'product' AND p.post_status = 'publish' AND s.min_price > 0
 					AND ( ( {$name} ) OR s.sku LIKE %s OR m.ID IS NOT NULL ) {$not_in} {$in}
 				ORDER BY by_sku DESC, in_stock DESC, by_start DESC, p.post_date DESC, p.ID DESC
 				LIMIT %d",
@@ -172,7 +172,7 @@ function frish_search_endpoint( WP_REST_Request $request ): WP_REST_Response {
 		)
 	);
 	$found = array();
-	foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+	foreach ( array_filter( is_array( $terms ) ? $terms : array(), 'frish_term_has_products' ) as $term ) {
 		$found[] = array(
 			'title' => html_entity_decode( $term->name, ENT_QUOTES ),
 			'url'   => get_term_link( $term ),

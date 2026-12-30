@@ -27,6 +27,9 @@ function frish_menu_item_is_empty( object $item ): bool {
 	if ( ! $term instanceof WP_Term ) {
 		return true;
 	}
+	if ( function_exists( 'frish_term_has_products' ) && ! frish_term_has_products( $term ) ) {
+		return true;
+	}
 	// WooCommerce keeps the number of visible products, with those of the subcategories.
 	$count = get_term_meta( $term->term_id, 'product_count_' . $item->object, true );
 	return 0 === (int) ( '' === $count ? $term->count : $count );
