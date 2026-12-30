@@ -1,0 +1,11 @@
+/* The position keeps hidden screen reader texts inside, so they do not widen the page. */
+[data-track] { position: relative; display: flex; margin: 0; padding: 0; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scrollbar-width: none; }
+[data-track]::-webkit-scrollbar { display: none; }
+[data-track] > li { flex: none; scroll-snap-align: start; }
+[data-carousel] { position: relative; }
+.carousel__button { position: absolute; top: calc(50% - 22px); z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--blue-text); cursor: pointer; }
+.carousel__button[hidden] { display: none; }
+.carousel__button:disabled { opacity: .3; cursor: default; }
+.carousel__button--prev { inset-inline-start: -30px; }
+.carousel__button--prev .icon { transform: scaleX(-1); }
+.carousel__button--next { inset-inline-end: -30px; }

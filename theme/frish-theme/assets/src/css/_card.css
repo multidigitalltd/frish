@@ -1,0 +1,16 @@
+.price { color: var(--rose-text); font-weight: 600; }
+.price del { margin-inline-end: 8px; color: #595959; font-weight: 400; }
+.price ins { text-decoration: none; }
+.card { display: flex; flex-direction: column; height: 100%; }
+.card__link { text-decoration: none; }
+.card__image { display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; object-fit: contain; background: var(--white); }
+.card__title { margin: 14px 0 10px; font-size: 1.25rem; }
+.card__link:hover .card__title { text-decoration: underline; }
+.card__foot { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; margin-top: auto; }
+.card__action { display: inline-flex; align-items: center; min-height: 40px; padding: 4px 18px; border-radius: 100px; background: var(--blush); font-size: 1rem; text-decoration: none; }
+.card__action:hover { background: var(--rose); }
+.card__action[aria-busy] { opacity: .6; }
+@media (max-width: 767px) {
+  .card__title { font-size: 1.0625rem; }
+  .card__action { padding-inline: 14px; }
+}

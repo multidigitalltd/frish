@@ -23,6 +23,11 @@ function frish_icon( string $name, int $size = 24 ): void {
 		'search' => array( '0 0 24 24', '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4-4"/></g>' ),
 		'menu'   => array( '0 0 24 24', '<path fill="none" stroke="currentColor" stroke-width="3.500" d="M1 4h22M1 12h22M1 20h22"/>' ),
 		'arrow'  => array( '0 0 24 24', '<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>' ),
+		'next'   => array( '0 0 24 24', '<path fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" d="m15 4-7 8 7 8"/>' ),
+		'pause'  => array( '0 0 24 24', '<path d="M7 5h3.500v14H7zM13.500 5H17v14h-3.500z"/>' ),
+		'play'   => array( '0 0 24 24', '<path d="M8 5v14l11-7z"/>' ),
+		'love'   => array( '0 0 30 30', '<path d="M13 27C6 23 .5 17 2.500 10.500 4.200 5 10.500 5.200 12.700 9.800 14.200 4 21 .800 25.500 4.800 30.500 9.500 24.500 20 13 27Z"/>' ),
+		'star'   => array( '0 0 24 24', '<path d="m12 2 3.100 6.300 6.900 1-5 4.900 1.200 6.900-6.200-3.300-6.200 3.300L7 14.200l-5-4.900 6.900-1z"/>' ),
 		'close'  => array( '0 0 24 24', '<path fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" d="m5 5 14 14M19 5 5 19"/>' ),
 	);
 	if ( ! isset( $icons[ $name ] ) ) {

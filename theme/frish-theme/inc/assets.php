@@ -1,6 +1,6 @@
 <?php
 /**
- * Front-end assets: one small global bundle. Bundles per page type are added with their templates.
+ * Front-end assets: one small global bundle, and a bundle per page type that needs more.
  *
  * @package Frish
  */
@@ -89,12 +89,22 @@ function frish_enqueue(): void {
 		wp_enqueue_style( 'frish-base', $css['url'], array(), $css['ver'] );
 		wp_add_inline_style( 'frish-base', frish_font_face_css() );
 	}
+	$args = array(
+		'strategy'  => 'defer',
+		'in_footer' => true,
+	);
 	if ( $js ) {
-		$args = array(
-			'strategy'  => 'defer',
-			'in_footer' => true,
-		);
 		wp_enqueue_script( 'frish-base', $js['url'], array(), $js['ver'], $args );
+	}
+	if ( is_front_page() ) {
+		$css = frish_asset( 'css', 'home' );
+		$js  = frish_asset( 'js', 'home' );
+		if ( $css ) {
+			wp_enqueue_style( 'frish-home', $css['url'], array( 'frish-base' ), $css['ver'] );
+		}
+		if ( $js ) {
+			wp_enqueue_script( 'frish-home', $js['url'], array(), $js['ver'], $args );
+		}
 	}
 }
 add_action( 'wp_enqueue_scripts', 'frish_enqueue' );
@@ -107,3 +117,15 @@ function frish_js_class(): void {
 	wp_print_inline_script_tag( 'document.documentElement.classList.add("js")' );
 }
 add_action( 'wp_head', 'frish_js_class', 0 );
+
+/**
+ * The homepage adds to the cart with the theme's own script, so WooCommerce's jQuery scripts
+ * are not needed there. The order attribution script stays.
+ */
+function frish_trim_home_scripts(): void {
+	if ( is_front_page() ) {
+		wp_dequeue_script( 'wc-add-to-cart' );
+		wp_dequeue_script( 'woocommerce' );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'frish_trim_home_scripts', 20 );
