@@ -1,0 +1,973 @@
+{
+	"primary": {
+		"name": "תפריט ראשי",
+		"items": [
+			{
+				"title": "עגלות וטיולונים",
+				"type": "product_cat",
+				"slug": "strollers",
+				"image": "2025/11/image-removebg-preview-32-1.png",
+				"icon": "2025/11/Group-470496.png",
+				"children": [
+					{
+						"title": "עגלות",
+						"type": "product_cat",
+						"slug": "strollers-strollers",
+						"children": [
+							{
+								"title": "עגלות מגיל לידה",
+								"type": "product_cat",
+								"slug": "עגלות-מגיל-לידה",
+								"children": []
+							},
+							{
+								"title": "עגלות קומפקטיות",
+								"type": "product_cat",
+								"slug": "עגלות-קומפקטיות",
+								"children": []
+							},
+							{
+								"title": "עגלות תאומים/אחים",
+								"type": "product_cat",
+								"slug": "עגלות-תאומים-אחים",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "טיולונים",
+						"type": "product_cat",
+						"slug": "pushchairs",
+						"children": [
+							{
+								"title": "כל הטיולונים",
+								"type": "product_cat",
+								"slug": "pushchairs",
+								"children": []
+							},
+							{
+								"title": "טיולונים מורשי עליה למטוס",
+								"type": "product_cat",
+								"slug": "טיולונים-מורשי-עליה-למטוס",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "טרמפיסט",
+						"type": "product_cat",
+						"slug": "stroller-board",
+						"children": [
+							{
+								"title": "טרמפיסט עמידה",
+								"type": "product_cat",
+								"slug": "טרמפיסט-עמידה",
+								"children": []
+							},
+							{
+								"title": "טרמפיסט ישיבה",
+								"type": "product_cat",
+								"slug": "טרמפיסט-ישיבה",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "אביזרים משלימים",
+						"type": "product_cat",
+						"slug": "ccessories",
+						"children": [
+							{
+								"title": "ריפודיות",
+								"type": "product_cat",
+								"slug": "ריפודיות",
+								"children": []
+							},
+							{
+								"title": "כיסוי גשם",
+								"type": "product_cat",
+								"slug": "כיסוי-גשם",
+								"children": []
+							},
+							{
+								"title": "מתאמים",
+								"type": "product_cat",
+								"slug": "מתאמים",
+								"children": []
+							},
+							{
+								"title": "מתלים",
+								"type": "product_cat",
+								"slug": "מתלים",
+								"children": []
+							}
+						]
+					}
+				]
+			},
+			{
+				"title": "בטיחות לתינוק",
+				"type": "product_cat",
+				"slug": "baby-safety",
+				"image": "2025/11/image-6-1.png",
+				"icon": "2025/11/Group-470497.png",
+				"children": [
+					{
+						"title": "בטיחות ברכב",
+						"type": "product_cat",
+						"slug": "car-safety",
+						"children": [
+							{
+								"title": "כסאות בטיחות לתינוקות",
+								"type": "product_cat",
+								"slug": "כסאות-בטיחות-לתינוקות",
+								"children": []
+							},
+							{
+								"title": "סלקלים ובסיסים",
+								"type": "product_cat",
+								"slug": "סלקלים-ובסיסים",
+								"children": []
+							},
+							{
+								"title": "בוסטר רצועות",
+								"type": "product_cat",
+								"slug": "בוסטר-רצועות",
+								"children": []
+							},
+							{
+								"title": "בוסטר גב",
+								"type": "product_cat",
+								"slug": "בוסטר-גב",
+								"children": []
+							},
+							{
+								"title": "בוסטר ישיבה",
+								"type": "product_cat",
+								"slug": "בוסטר-ישיבה",
+								"children": []
+							},
+							{
+								"title": "אביזרים משלימים",
+								"type": "product_cat",
+								"slug": "אביזרים-משלימים-בטיחות-ברכב",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "בטיחות בבית",
+						"type": "product_cat",
+						"slug": "home-safety",
+						"children": [
+							{
+								"title": "אביזרי בטיחות",
+								"type": "product_cat",
+								"slug": "אביזרי-בטיחות",
+								"children": []
+							},
+							{
+								"title": "שערים",
+								"type": "product_cat",
+								"slug": "שערים",
+								"children": []
+							},
+							{
+								"title": "מוניטור נשימה",
+								"type": "product_cat",
+								"slug": "מוניטור-נשימה",
+								"children": []
+							},
+							{
+								"title": "אינטרקום",
+								"type": "product_cat",
+								"slug": "אינטרקום",
+								"children": []
+							}
+						]
+					}
+				]
+			},
+			{
+				"title": "ריהוט וחדרי תינוקות",
+				"type": "product_cat",
+				"slug": "baby-furniture",
+				"image": "2025/11/ChatGPT-Image-Oct-19-2025-11_09_08-AM-1-1.png",
+				"icon": "2025/11/Group-470498.png",
+				"children": [
+					{
+						"title": "מיטות",
+						"type": "product_cat",
+						"slug": "מיטות-תינוק",
+						"children": [
+							{
+								"title": "מיטות תינוק",
+								"type": "product_cat",
+								"slug": "מיטות-תינוק",
+								"children": []
+							},
+							{
+								"title": "מיטות מעבר",
+								"type": "product_cat",
+								"slug": "מיטות-מעבר",
+								"children": []
+							},
+							{
+								"title": "מיטות מטר",
+								"type": "product_cat",
+								"slug": "מיטות-מטר",
+								"children": []
+							},
+							{
+								"title": "מיטות 120",
+								"type": "product_cat",
+								"slug": "מיטות-120",
+								"children": []
+							},
+							{
+								"title": "אספקה מיידית",
+								"type": "product_cat",
+								"slug": "מיטות-תינוק-בהספקה-מיידית",
+								"children": []
+							},
+							{
+								"title": "מיטות סגל אאוטלט",
+								"type": "product_cat",
+								"slug": "מיטות-סגל-אאוטלט",
+								"children": []
+							},
+							{
+								"title": "מעקה למיטת תינוק",
+								"type": "product_cat",
+								"slug": "מעקה-למיטת-תינוק",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "עריסות ולולים",
+						"type": "title",
+						"children": [
+							{
+								"title": "עריסות ולולים",
+								"type": "product_cat",
+								"slug": "עריסות-ולולים",
+								"children": []
+							},
+							{
+								"title": "עריסה מתחברת",
+								"type": "product_cat",
+								"slug": "עריסה-מתחברת",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "מזרונים",
+						"type": "title",
+						"children": [
+							{
+								"title": "מזרונים למיטה",
+								"type": "product_cat",
+								"slug": "מזרונים-למיטה",
+								"children": []
+							},
+							{
+								"title": "מזרונים ללול",
+								"type": "product_cat",
+								"slug": "מזרונים-ללול",
+								"children": []
+							},
+							{
+								"title": "מזרונים לעריסה",
+								"type": "product_cat",
+								"slug": "מזרונים-לעריסה",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "ריהוט",
+						"type": "product_cat",
+						"slug": "ריהוט",
+						"children": [
+							{
+								"title": "חדרי תינוקות",
+								"type": "product_cat",
+								"slug": "חדרי-תינוקות",
+								"children": []
+							},
+							{
+								"title": "שידות החתלה",
+								"type": "product_cat",
+								"slug": "שידות-החתלה",
+								"children": []
+							},
+							{
+								"title": "ארונות",
+								"type": "product_cat",
+								"slug": "ארונות",
+								"children": []
+							},
+							{
+								"title": "טרמפולינות לתינוק",
+								"type": "product_cat",
+								"slug": "טרמפולינות-לתינוק",
+								"children": []
+							},
+							{
+								"title": "מוצרים נלווים לשינה",
+								"type": "product_cat",
+								"slug": "sleep-accessories",
+								"children": []
+							}
+						]
+					}
+				]
+			},
+			{
+				"title": "הנקה והאכלה",
+				"type": "product_cat",
+				"slug": "feeding",
+				"image": "2025/11/image-removebg-preview-32-2.png",
+				"icon": "2025/11/Group-470502.png",
+				"children": [
+					{
+						"title": "הנקה",
+						"type": "title",
+						"children": [
+							{
+								"title": "אביזרי הנקה",
+								"type": "product_cat",
+								"slug": "אביזרי-הנקה",
+								"children": []
+							},
+							{
+								"title": "משאבות חלב",
+								"type": "product_cat",
+								"slug": "משאבות-חלב",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "בקבוקים",
+						"type": "title",
+						"children": [
+							{
+								"title": "בקבוקי תינוק ופטמות",
+								"type": "product_cat",
+								"slug": "בקבוקי-תינוק-ופטמות",
+								"children": []
+							},
+							{
+								"title": "היגיינת בקבוקים",
+								"type": "product_cat",
+								"slug": "היגיינת-בקבוקים",
+								"children": []
+							},
+							{
+								"title": "סטריליזטורים",
+								"type": "product_cat",
+								"slug": "סטריליזטורים",
+								"children": []
+							},
+							{
+								"title": "מחלק מנות",
+								"type": "product_cat",
+								"slug": "מחלק-מנות",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "מוצצים ונשכנים",
+						"type": "title",
+						"children": [
+							{
+								"title": "מוצצים",
+								"type": "product_cat",
+								"slug": "מוצצים",
+								"children": []
+							},
+							{
+								"title": "מחזיקים למוצץ",
+								"type": "product_cat",
+								"slug": "מחזיקים-למוצץ",
+								"children": []
+							},
+							{
+								"title": "נשכנים לתינוק",
+								"type": "product_cat",
+								"slug": "נשכנים-לתינוק",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "ארוחה",
+						"type": "title",
+						"children": [
+							{
+								"title": "כסאות אוכל",
+								"type": "product_cat",
+								"slug": "כסאות-אוכל",
+								"children": []
+							},
+							{
+								"title": "כיסאות הגבהה",
+								"type": "product_cat",
+								"slug": "כיסאות-הגבהה",
+								"children": []
+							},
+							{
+								"title": "כלי אוכל וסכו\"ם",
+								"type": "product_cat",
+								"slug": "כלי-אוכל-וסכום",
+								"children": []
+							},
+							{
+								"title": "כוסות ותרמוסים",
+								"type": "product_cat",
+								"slug": "כוסות-ותרמוסים",
+								"children": []
+							}
+						]
+					}
+				]
+			},
+			{
+				"title": "נקיון וטיפוח",
+				"type": "product_cat",
+				"slug": "נקיון-וטיפוח",
+				"image": "2025/11/ChatGPT-Image-Oct-19-2025-11_11_48-AM-1.png",
+				"icon": "2025/11/Group-470499.png",
+				"children": [
+					{
+						"title": "אמבט",
+						"type": "title",
+						"children": [
+							{
+								"title": "אמבטיות ואביזריהם",
+								"type": "product_cat",
+								"slug": "אמבטיות-ואביזריהם",
+								"children": []
+							},
+							{
+								"title": "מגבות",
+								"type": "product_cat",
+								"slug": "מגבות",
+								"children": []
+							},
+							{
+								"title": "סירים וישבנונים",
+								"type": "product_cat",
+								"slug": "סירים-וישבנונים",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "טיפוח",
+						"type": "title",
+						"children": [
+							{
+								"title": "טיפול וטיפוח",
+								"type": "product_cat",
+								"slug": "טיפול-וטיפוח",
+								"children": []
+							},
+							{
+								"title": "אביזרי טיפול",
+								"type": "product_cat",
+								"slug": "אביזרי-טיפול",
+								"children": []
+							},
+							{
+								"title": "מדי חום",
+								"type": "product_cat",
+								"slug": "מדי-חום",
+								"children": []
+							}
+						]
+					}
+				]
+			},
+			{
+				"title": "ביגוד וטקסטיל",
+				"type": "product_cat",
+				"slug": "baby-clothes",
+				"image": "2025/11/Rectangle-8549.png",
+				"icon": "2025/11/Group-470501.png",
+				"children": [
+					{
+						"title": "ביגוד",
+						"type": "title",
+						"children": [
+							{
+								"title": "ביגוד ראשוני",
+								"type": "product_cat",
+								"slug": "ביגוד-ראשוני",
+								"children": []
+							},
+							{
+								"title": "ביגוד לתינוק",
+								"type": "product_cat",
+								"slug": "ביגוד-לתינוק",
+								"children": []
+							},
+							{
+								"title": "כובעים גרביים וכפפות",
+								"type": "product_cat",
+								"slug": "כובעים-גרביים-וכפפות",
+								"children": []
+							},
+							{
+								"title": "אקססוריז",
+								"type": "product_cat",
+								"slug": "accessories",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "שינה",
+						"type": "title",
+						"children": [
+							{
+								"title": "סדינים",
+								"type": "product_cat",
+								"slug": "sheets",
+								"children": []
+							},
+							{
+								"title": "שמיכות",
+								"type": "product_cat",
+								"slug": "blankets",
+								"children": []
+							},
+							{
+								"title": "שמיכי לתינוק",
+								"type": "product_cat",
+								"slug": "שמיכי-לתינוק",
+								"children": []
+							},
+							{
+								"title": "כריות לתינוק",
+								"type": "product_cat",
+								"slug": "baby-pillows",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "סטים",
+						"type": "title",
+						"children": [
+							{
+								"title": "סטים למיטת תינוק",
+								"type": "product_cat",
+								"slug": "סטים-למיטת-תינוק",
+								"children": []
+							},
+							{
+								"title": "סטים למיטת מעבר",
+								"type": "product_cat",
+								"slug": "סטים-למיטת-מעבר",
+								"children": []
+							},
+							{
+								"title": "סטים ללול ועריסה",
+								"type": "product_cat",
+								"slug": "סטים-ללול-ועריסה",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "החתלה ונשיאה",
+						"type": "title",
+						"children": [
+							{
+								"title": "חיתולי בד",
+								"type": "product_cat",
+								"slug": "חיתולי-בד",
+								"children": []
+							},
+							{
+								"title": "משטחי החתלה",
+								"type": "product_cat",
+								"slug": "משטחי-החתלה",
+								"children": []
+							},
+							{
+								"title": "אביזרי החתלה",
+								"type": "product_cat",
+								"slug": "אביזרי-החתלה",
+								"children": []
+							},
+							{
+								"title": "מנשאים",
+								"type": "product_cat",
+								"slug": "מנשאים",
+								"children": []
+							}
+						]
+					}
+				]
+			},
+			{
+				"title": "צעצועים",
+				"type": "product_cat",
+				"slug": "toys",
+				"image": "2025/11/ChatGPT-Image-Oct-19-2025-11_19_08-AM-1-1.png",
+				"icon": "2025/11/Group-470500.png",
+				"children": [
+					{
+						"title": "התפתחות",
+						"type": "title",
+						"children": [
+							{
+								"title": "משטחי התפתחות",
+								"type": "product_cat",
+								"slug": "משטחי-התפתחות",
+								"children": []
+							},
+							{
+								"title": "צעצועי התפתחות",
+								"type": "product_cat",
+								"slug": "צעצועי-התפתחות-לתינוק",
+								"children": []
+							},
+							{
+								"title": "ספרוני תמונות",
+								"type": "product_cat",
+								"slug": "ספרון-תמונות-לתינוק",
+								"children": []
+							},
+							{
+								"title": "נשכנים ורעשנים",
+								"type": "product_cat",
+								"slug": "נשכנים-ורעשנים",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "למיטה ולדרך",
+						"type": "title",
+						"children": [
+							{
+								"title": "מובייל לתינוק",
+								"type": "product_cat",
+								"slug": "מובייל-לתינוק",
+								"children": []
+							},
+							{
+								"title": "צעצועים למיטה",
+								"type": "product_cat",
+								"slug": "צעצועים-למיטה",
+								"children": []
+							},
+							{
+								"title": "צעצועים לעגלה ולסל קל",
+								"type": "product_cat",
+								"slug": "צעצועים-לעגלה-לסל-קל",
+								"children": []
+							},
+							{
+								"title": "צעצועים לרכב",
+								"type": "product_cat",
+								"slug": "צעצועים-לרכב",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "תנועה",
+						"type": "title",
+						"children": [
+							{
+								"title": "בימבות",
+								"type": "product_cat",
+								"slug": "בימבות",
+								"children": []
+							},
+							{
+								"title": "הליכונים",
+								"type": "product_cat",
+								"slug": "הליכונים",
+								"children": []
+							},
+							{
+								"title": "תלת אופן",
+								"type": "product_cat",
+								"slug": "תלת-אופן",
+								"children": []
+							}
+						]
+					}
+				]
+			},
+			{
+				"title": "מבצעים",
+				"type": "product_cat",
+				"slug": "sale",
+				"image": "2025/11/Group-470332.png",
+				"icon": "2025/11/Group-470521.png",
+				"children": [
+					{
+						"title": "מבצעים לפי מחלקה",
+						"type": "title",
+						"children": [
+							{
+								"title": "כל המבצעים",
+								"type": "product_cat",
+								"slug": "sale",
+								"children": []
+							},
+							{
+								"title": "עגלות במבצע",
+								"type": "product_cat",
+								"slug": "עגלות-במבצע",
+								"children": []
+							},
+							{
+								"title": "טיולונים במבצע",
+								"type": "product_cat",
+								"slug": "טיולונים-במבצע",
+								"children": []
+							},
+							{
+								"title": "ריהוט במבצע",
+								"type": "product_cat",
+								"slug": "ריהוט-במבצע",
+								"children": []
+							},
+							{
+								"title": "כיסאות אוכל במבצע",
+								"type": "product_cat",
+								"slug": "כיסאות-אוכל-במבצע",
+								"children": []
+							},
+							{
+								"title": "אביזרי הנקה במבצע",
+								"type": "product_cat",
+								"slug": "אביזרי-הנקה-במבצע",
+								"children": []
+							},
+							{
+								"title": "צעצועים במבצע",
+								"type": "product_cat",
+								"slug": "צעצועים-במבצע",
+								"children": []
+							}
+						]
+					}
+				]
+			}
+		]
+	},
+	"top": {
+		"name": "ליד החיפוש",
+		"items": [
+			{
+				"title": "אודות",
+				"type": "page",
+				"path": "about-us",
+				"children": []
+			},
+			{
+				"title": "יצירת קשר",
+				"type": "page",
+				"path": "contact-us",
+				"children": []
+			}
+		]
+	},
+	"footer": {
+		"name": "תפריט תחתון",
+		"items": [
+			{
+				"title": "כללי",
+				"type": "title",
+				"children": [
+					{
+						"title": "החשבון שלי",
+						"type": "page",
+						"path": "my-account",
+						"children": []
+					},
+					{
+						"title": "תשלום",
+						"type": "page",
+						"path": "checkout",
+						"children": []
+					},
+					{
+						"title": "סל קניות",
+						"type": "page",
+						"path": "cart",
+						"children": []
+					},
+					{
+						"title": "מועדפים",
+						"type": "page",
+						"path": "wishlist",
+						"children": []
+					},
+					{
+						"title": "חנות",
+						"type": "page",
+						"path": "shop",
+						"children": []
+					}
+				]
+			},
+			{
+				"title": "קטגוריות מובילות",
+				"type": "title",
+				"children": [
+					{
+						"title": "עגלות וטיולונים",
+						"type": "product_cat",
+						"slug": "strollers",
+						"children": []
+					},
+					{
+						"title": "בטיחות לתינוק",
+						"type": "product_cat",
+						"slug": "baby-safety",
+						"children": []
+					},
+					{
+						"title": "ריהוט וחדרי תינוקות",
+						"type": "product_cat",
+						"slug": "baby-furniture",
+						"children": []
+					},
+					{
+						"title": "הנקה והאכלה",
+						"type": "product_cat",
+						"slug": "feeding",
+						"children": []
+					},
+					{
+						"title": "נקיון וטיפוח",
+						"type": "product_cat",
+						"slug": "נקיון-וטיפוח",
+						"children": []
+					},
+					{
+						"title": "ביגוד וטקסטיל",
+						"type": "product_cat",
+						"slug": "baby-clothes",
+						"children": []
+					},
+					{
+						"title": "צעצועים",
+						"type": "product_cat",
+						"slug": "toys",
+						"children": []
+					},
+					{
+						"title": "מבצעים",
+						"type": "product_cat",
+						"slug": "sale",
+						"children": []
+					}
+				]
+			},
+			{
+				"title": "מותגים",
+				"type": "title",
+				"children": [
+					{
+						"title": "לורנס",
+						"type": "product_brand",
+						"slug": "לורנס",
+						"children": []
+					},
+					{
+						"title": "בייבי דרימס",
+						"type": "product_brand",
+						"slug": "בייבי-דרימס",
+						"children": []
+					},
+					{
+						"title": "סגל",
+						"type": "product_brand",
+						"slug": "סגל",
+						"children": []
+					},
+					{
+						"title": "סובינקס",
+						"type": "product_brand",
+						"slug": "סובינקס",
+						"children": []
+					},
+					{
+						"title": "טל",
+						"type": "product_brand",
+						"slug": "טל",
+						"children": []
+					},
+					{
+						"title": "לורה סוויסרה",
+						"type": "product_brand",
+						"slug": "לורה-סוויסרה",
+						"children": []
+					},
+					{
+						"title": "ניגון טויס",
+						"type": "product_brand",
+						"slug": "ניגון-טויס",
+						"children": []
+					},
+					{
+						"title": "מיי לאב",
+						"type": "product_brand",
+						"slug": "מיי-לאב",
+						"children": []
+					},
+					{
+						"title": "ליל בון",
+						"type": "product_brand",
+						"slug": "ליל-בון",
+						"children": []
+					},
+					{
+						"title": "מיננה",
+						"type": "product_brand",
+						"slug": "מיננה",
+						"children": []
+					}
+				]
+			},
+			{
+				"title": "עלינו",
+				"type": "title",
+				"children": [
+					{
+						"title": "אודות",
+						"type": "page",
+						"path": "about-us",
+						"children": []
+					},
+					{
+						"title": "יצירת קשר",
+						"type": "page",
+						"path": "contact-us",
+						"children": []
+					},
+					{
+						"title": "בלוג",
+						"type": "page",
+						"path": "blog",
+						"children": []
+					}
+				]
+			}
+		]
+	}
+}

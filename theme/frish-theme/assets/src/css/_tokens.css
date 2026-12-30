@@ -1,0 +1,16 @@
+/* The -text shades are the brand colours darkened until text in them is readable (WCAG AA). */
+:root {
+  --rose: #be7f7d;
+  --rose-text: #9b5856;
+  --blue: #889aac;
+  --blue-text: #4b5864;
+  --blush: #e6cbc8;
+  --cream: #fffbf6;
+  --black: #000;
+  --white: #fff;
+  --font-body: "Ploni", "Ploni Fallback", Arial, sans-serif;
+  --font-hand: "Gveret Levin", "Gveret Fallback", cursive;
+  --container: 1280px;
+  --gutter: 20px;
+  --shadow: 0 2px 14px rgb(190 127 125 / .35);
+}
