@@ -21,12 +21,6 @@
 								"children": []
 							},
 							{
-								"title": "עגלות קומפקטיות",
-								"type": "product_cat",
-								"slug": "עגלות-קומפקטיות",
-								"children": []
-							},
-							{
 								"title": "עגלות תאומים/אחים",
 								"type": "product_cat",
 								"slug": "עגלות-תאומים-אחים",
@@ -78,6 +72,18 @@
 						"slug": "ccessories",
 						"children": [
 							{
+								"title": "תיקים וארגוניות לעגלה",
+								"type": "product_cat",
+								"slug": "תיקים-ואירגוניות-לעגלה",
+								"children": []
+							},
+							{
+								"title": "מזרנים לעגלה",
+								"type": "product_cat",
+								"slug": "מזרנים-לעגלה",
+								"children": []
+							},
+							{
 								"title": "ריפודיות",
 								"type": "product_cat",
 								"slug": "ריפודיות",
@@ -90,13 +96,31 @@
 								"children": []
 							},
 							{
+								"title": "כיסויי ידית ופגוש",
+								"type": "product_cat",
+								"slug": "stroller-handle-covers",
+								"children": []
+							},
+							{
+								"title": "שקי שינה וכיסויי רגליים",
+								"type": "product_cat",
+								"slug": "stroller-footmuffs",
+								"children": []
+							},
+							{
+								"title": "גגונים וחלקים לעגלה",
+								"type": "product_cat",
+								"slug": "stroller-parts",
+								"children": []
+							},
+							{
 								"title": "מתאמים",
 								"type": "product_cat",
 								"slug": "מתאמים",
 								"children": []
 							},
 							{
-								"title": "מתלים",
+								"title": "מתלים ומחזיקי כוס",
 								"type": "product_cat",
 								"slug": "מתלים",
 								"children": []
@@ -191,7 +215,7 @@
 			{
 				"title": "ריהוט וחדרי תינוקות",
 				"type": "product_cat",
-				"slug": "baby-furniture",
+				"slug": "ריהוט",
 				"image": "2025/11/ChatGPT-Image-Oct-19-2025-11_09_08-AM-1-1.png",
 				"icon": "2025/11/Group-470498.png",
 				"children": [
@@ -210,6 +234,12 @@
 								"title": "מיטות מעבר",
 								"type": "product_cat",
 								"slug": "מיטות-מעבר",
+								"children": []
+							},
+							{
+								"title": "מיטות ילדים",
+								"type": "product_cat",
+								"slug": "kids-beds",
 								"children": []
 							},
 							{
@@ -310,6 +340,24 @@
 								"children": []
 							},
 							{
+								"title": "כורסאות הנקה",
+								"type": "product_cat",
+								"slug": "nursing-chairs",
+								"children": []
+							},
+							{
+								"title": "אחסון, מדפים ועיצוב החדר",
+								"type": "product_cat",
+								"slug": "room-storage",
+								"children": []
+							},
+							{
+								"title": "פרזול וחלקים לריהוט",
+								"type": "product_cat",
+								"slug": "furniture-parts",
+								"children": []
+							},
+							{
 								"title": "טרמפולינות לתינוק",
 								"type": "product_cat",
 								"slug": "טרמפולינות-לתינוק",
@@ -328,7 +376,7 @@
 			{
 				"title": "הנקה והאכלה",
 				"type": "product_cat",
-				"slug": "feeding",
+				"slug": "האכלה-והנקה",
 				"image": "2025/11/image-removebg-preview-32-2.png",
 				"icon": "2025/11/Group-470502.png",
 				"children": [
@@ -340,6 +388,12 @@
 								"title": "אביזרי הנקה",
 								"type": "product_cat",
 								"slug": "אביזרי-הנקה",
+								"children": []
+							},
+							{
+								"title": "סינרי הנקה",
+								"type": "product_cat",
+								"slug": "nursing-covers",
 								"children": []
 							},
 							{
@@ -358,6 +412,12 @@
 								"title": "בקבוקי תינוק ופטמות",
 								"type": "product_cat",
 								"slug": "בקבוקי-תינוק-ופטמות",
+								"children": []
+							},
+							{
+								"title": "חימום והכנת מזון",
+								"type": "product_cat",
+								"slug": "bottle-warmers",
 								"children": []
 							},
 							{
@@ -391,7 +451,7 @@
 								"children": []
 							},
 							{
-								"title": "מחזיקים למוצץ",
+								"title": "מחזיקים וקופסאות למוצץ",
 								"type": "product_cat",
 								"slug": "מחזיקים-למוצץ",
 								"children": []
@@ -431,6 +491,12 @@
 								"type": "product_cat",
 								"slug": "כוסות-ותרמוסים",
 								"children": []
+							},
+							{
+								"title": "סינרים",
+								"type": "product_cat",
+								"slug": "bibs",
+								"children": []
 							}
 						]
 					}
@@ -439,7 +505,7 @@
 			{
 				"title": "נקיון וטיפוח",
 				"type": "product_cat",
-				"slug": "נקיון-וטיפוח",
+				"slug": "אמבט-וטיפול-בתינוק",
 				"image": "2025/11/ChatGPT-Image-Oct-19-2025-11_11_48-AM-1.png",
 				"icon": "2025/11/Group-470499.png",
 				"children": [
@@ -511,11 +577,47 @@
 								"children": []
 							},
 							{
-								"title": "ביגוד לתינוק",
+								"title": "אוברולים",
+								"type": "product_cat",
+								"slug": "overalls",
+								"children": []
+							},
+							{
+								"title": "בגדי גוף וגופיות",
+								"type": "product_cat",
+								"slug": "bodysuits",
+								"children": []
+							},
+							{
+								"title": "חליפות וסטים",
+								"type": "product_cat",
+								"slug": "clothing-sets",
+								"children": []
+							},
+							{
+								"title": "מכנסיים ורגליות",
+								"type": "product_cat",
+								"slug": "leggings",
+								"children": []
+							},
+							{
+								"title": "מעילים וקרדיגנים",
+								"type": "product_cat",
+								"slug": "coats-cardigans",
+								"children": []
+							},
+							{
+								"title": "כל הביגוד",
 								"type": "product_cat",
 								"slug": "ביגוד-לתינוק",
 								"children": []
-							},
+							}
+						]
+					},
+					{
+						"title": "אקססוריז ומתנות",
+						"type": "title",
+						"children": [
 							{
 								"title": "כובעים גרביים וכפפות",
 								"type": "product_cat",
@@ -527,11 +629,23 @@
 								"type": "product_cat",
 								"slug": "accessories",
 								"children": []
+							},
+							{
+								"title": "תכשיטים לתינוקת",
+								"type": "product_cat",
+								"slug": "צמיד-לתינוקת",
+								"children": []
+							},
+							{
+								"title": "מתנות וערכות לידה",
+								"type": "product_cat",
+								"slug": "birth-packages",
+								"children": []
 							}
 						]
 					},
 					{
-						"title": "שינה",
+						"title": "שינה ומצעים",
 						"type": "title",
 						"children": [
 							{
@@ -557,13 +671,7 @@
 								"type": "product_cat",
 								"slug": "baby-pillows",
 								"children": []
-							}
-						]
-					},
-					{
-						"title": "סטים",
-						"type": "title",
-						"children": [
+							},
 							{
 								"title": "סטים למיטת תינוק",
 								"type": "product_cat",
@@ -619,7 +727,7 @@
 			{
 				"title": "צעצועים",
 				"type": "product_cat",
-				"slug": "toys",
+				"slug": "צעצועים",
 				"image": "2025/11/ChatGPT-Image-Oct-19-2025-11_19_08-AM-1-1.png",
 				"icon": "2025/11/Group-470500.png",
 				"children": [
@@ -640,7 +748,7 @@
 								"children": []
 							},
 							{
-								"title": "ספרוני תמונות",
+								"title": "ספרים וספרונים",
 								"type": "product_cat",
 								"slug": "ספרון-תמונות-לתינוק",
 								"children": []
@@ -649,6 +757,36 @@
 								"title": "נשכנים ורעשנים",
 								"type": "product_cat",
 								"slug": "נשכנים-ורעשנים",
+								"children": []
+							}
+						]
+					},
+					{
+						"title": "משחק",
+						"type": "title",
+						"children": [
+							{
+								"title": "צעצועי אמבטיה",
+								"type": "product_cat",
+								"slug": "bath-toys",
+								"children": []
+							},
+							{
+								"title": "כלי נגינה וצעצועים מנגנים",
+								"type": "product_cat",
+								"slug": "musical-toys",
+								"children": []
+							},
+							{
+								"title": "בובות",
+								"type": "product_cat",
+								"slug": "dolls",
+								"children": []
+							},
+							{
+								"title": "משחקים לילדים",
+								"type": "product_cat",
+								"slug": "games",
 								"children": []
 							}
 						]
@@ -739,6 +877,12 @@
 								"children": []
 							},
 							{
+								"title": "בטיחות במבצע",
+								"type": "product_cat",
+								"slug": "safety-sale",
+								"children": []
+							},
+							{
 								"title": "ריהוט במבצע",
 								"type": "product_cat",
 								"slug": "ריהוט-במבצע",
@@ -751,9 +895,21 @@
 								"children": []
 							},
 							{
-								"title": "אביזרי הנקה במבצע",
+								"title": "הנקה והאכלה במבצע",
 								"type": "product_cat",
 								"slug": "אביזרי-הנקה-במבצע",
+								"children": []
+							},
+							{
+								"title": "נקיון וטיפוח במבצע",
+								"type": "product_cat",
+								"slug": "care-sale",
+								"children": []
+							},
+							{
+								"title": "ביגוד וטקסטיל במבצע",
+								"type": "product_cat",
+								"slug": "clothing-sale",
 								"children": []
 							},
 							{
@@ -843,19 +999,19 @@
 					{
 						"title": "ריהוט וחדרי תינוקות",
 						"type": "product_cat",
-						"slug": "baby-furniture",
+						"slug": "ריהוט",
 						"children": []
 					},
 					{
 						"title": "הנקה והאכלה",
 						"type": "product_cat",
-						"slug": "feeding",
+						"slug": "האכלה-והנקה",
 						"children": []
 					},
 					{
 						"title": "נקיון וטיפוח",
 						"type": "product_cat",
-						"slug": "נקיון-וטיפוח",
+						"slug": "אמבט-וטיפול-בתינוק",
 						"children": []
 					},
 					{
@@ -867,7 +1023,7 @@
 					{
 						"title": "צעצועים",
 						"type": "product_cat",
-						"slug": "toys",
+						"slug": "צעצועים",
 						"children": []
 					},
 					{

@@ -17,6 +17,7 @@ $frish_html = preg_replace( '~<li class="cat-item.*?</li>~s', '', substr( $frish
 preg_match_all( '~href=["\'][^"\']*/product-category/([^"\'?#]+)~', $frish_html, $frish_found );
 $frish_new  = array();
 $frish_all  = array();
+$frish_map  = (array) get_option( FRISH_CATEGORY_REDIRECTS, array() ); // Categories that were merged.
 $frish_walk = static function ( array $items ) use ( &$frish_walk, &$frish_new ): void {
 	foreach ( $items as $item ) {
 		if ( 'product_cat' === $item->object ) {
@@ -32,7 +33,7 @@ foreach ( wp_get_nav_menu_items( get_nav_menu_locations()['primary'] ) as $frish
 $frish_bad = 0;
 foreach ( array_unique( $frish_found[1] ) as $frish_path ) {
 	$frish_slug = sanitize_title( basename( urldecode( $frish_path ) ) );
-	$frish_term = get_term_by( 'slug', $frish_slug, 'product_cat' );
+	$frish_term = get_term_by( 'slug', $frish_map[ urldecode( $frish_slug ) ] ?? $frish_slug, 'product_cat' );
 	$frish_say  = 'in the menu';
 	if ( ! $frish_term ) {
 		$frish_say = 'dead link in the old menu';

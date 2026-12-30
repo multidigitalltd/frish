@@ -26,6 +26,9 @@ require FRISH_DIR . '/inc/integrations.php';
 if ( class_exists( 'WooCommerce' ) ) {
 	require FRISH_DIR . '/inc/woocommerce.php';
 	require FRISH_DIR . '/inc/search.php';
+	if ( ! function_exists( 'frish_redirect_category' ) ) {
+		require FRISH_DIR . '/inc/redirects.php';
+	}
 }
 
 if ( is_admin() ) {

@@ -2,6 +2,7 @@
 <ruleset name="Frish">
 	<description>Multi Digital standard: WordPress Coding Standards + PHP 8.3 compatibility.</description>
 	<file>theme/frish-theme</file>
+	<file>tools/categories/plugin</file>
 	<exclude-pattern>*/assets/*</exclude-pattern>
 	<exclude-pattern>*/node_modules/*</exclude-pattern>
 	<exclude-pattern>*/vendor/*</exclude-pattern>
@@ -11,10 +12,15 @@
 	<config name="minimum_wp_version" value="6.8"/>
 	<rule ref="WordPress-Extra"/>
 	<rule ref="WordPress-Docs"/>
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array"><element value="manage_woocommerce"/></property>
+		</properties>
+	</rule>
 	<rule ref="PHPCompatibilityWP"/>
 	<rule ref="WordPress.WP.I18n">
 		<properties>
-			<property name="text_domain" type="array"><element value="frish-theme"/></property>
+			<property name="text_domain" type="array"><element value="frish-theme"/><element value="frish-categories"/></property>
 		</properties>
 	</rule>
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
