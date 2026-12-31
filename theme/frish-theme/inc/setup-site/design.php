@@ -61,7 +61,7 @@ function frish_import_sections(): void {
 		}
 	}
 	unset( $section );
-	update_option( FRISH_HOME, frish_clean_sections( $saved ), false );
+	frish_save_site( null, frish_clean_sections( $saved ) );
 }
 
 /**
@@ -110,7 +110,8 @@ function frish_import_design(): void {
 		update_option( 'frish_sections_imported', 1 );
 		frish_import_sections();
 	}
-	if ( get_option( FRISH_CONTENT_BACKUP ) && ! get_option( 'frish_page_images_imported' ) ) {
+	$about = get_page_by_path( 'about-us' );
+	if ( $about && ! get_post_meta( $about->ID, '_elementor_edit_mode', true ) && ! get_option( 'frish_page_images_imported' ) ) {
 		update_option( 'frish_page_images_imported', 1 );
 		frish_import_page_images();
 	}
