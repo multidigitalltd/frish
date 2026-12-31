@@ -12,7 +12,7 @@ $frish_images  = array_values( array_unique( array_filter( array_merge( array( (
 _prime_post_caches( $frish_images, false );
 $frish_total = count( $frish_images );
 ?>
-<div class="gallery" data-gallery>
+<div class="gallery<?php echo $frish_total > 1 ? ' gallery--many' : ''; ?>" data-gallery>
 	<?php frish_product_badge( $frish_product ); ?>
 	<?php if ( ! $frish_total ) : ?>
 		<?php echo wc_placeholder_img( 'woocommerce_single' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce markup. ?>
@@ -30,13 +30,13 @@ $frish_total = count( $frish_images );
 						array(
 							'class'         => 'gallery__image',
 							'alt'           => $frish_index && '' !== $frish_alt ? $frish_alt : $frish_product->get_name() . ( $frish_index ? ' ' . ( $frish_index + 1 ) : '' ),
-							'sizes'         => '(max-width: 900px) calc(100vw - 40px), 610px',
+							'sizes'         => '(max-width: 900px) calc(100vw - 40px), 490px',
 							'loading'       => $frish_index ? 'lazy' : 'eager',
 							'fetchpriority' => $frish_index ? 'low' : 'high',
 						)
 					);
 					?>
-					<span class="gallery__zoom"><?php frish_icon( 'search', 18 ); ?></span>
+					<span class="gallery__zoom"><?php frish_icon( 'expand', 18 ); ?></span>
 					<span class="screen-reader-text"><?php esc_html_e( 'הגדלת התמונה', 'frish-theme' ); ?></span>
 				</a>
 			</li>

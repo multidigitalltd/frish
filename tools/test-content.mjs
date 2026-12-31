@@ -20,7 +20,7 @@ const check = (name, pass, detail = '') => {
   console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${pass ? '' : `  ${detail}`}`);
 };
 async function open(options = {}) {
-  const context = await browser.newContext({ locale: 'he-IL', viewport: { width: 1366, height: 900 }, ...options });
+  const context = await browser.newContext({ locale: 'he-IL', viewport: { width: 1366, height: 900 }, reducedMotion: 'reduce', ...options });
   const page = await context.newPage();
   page.errors = [];
   page.on('pageerror', (error) => page.errors.push(error.message));

@@ -1,8 +1,10 @@
-/* The -text shades are the brand colours darkened until text in them is readable (WCAG AA). */
+/* The -text and -deep shades are the brand colours darkened until text in them, or white text on them, is readable (WCAG AA). */
 :root {
   --rose: #be7f7d;
   --rose-text: #9b5856;
+  --rose-deep: #a5605f;
   --blue: #889aac;
+  --blue-deep: #647587;
   --blue-text: #4b5864;
   --blush: #e6cbc8;
   --sand: #fadcb1;

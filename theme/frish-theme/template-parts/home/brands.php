@@ -12,7 +12,7 @@ if ( ! $frish_brands ) {
 	return;
 }
 ?>
-<section class="brands container" data-carousel aria-label="<?php esc_attr_e( 'מותגים', 'frish-theme' ); ?>">
+<section class="brands container anim" data-carousel aria-label="<?php esc_attr_e( 'מותגים', 'frish-theme' ); ?>">
 	<ul class="brands__track" data-track>
 		<?php foreach ( $frish_brands as $frish_brand ) : ?>
 			<li>

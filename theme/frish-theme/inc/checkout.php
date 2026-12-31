@@ -133,6 +133,52 @@ function frish_account_menu( $items ) {
 }
 add_filter( 'woocommerce_account_menu_items', 'frish_account_menu' );
 
+/**
+ * In the order summary of the checkout, show the picture of each product.
+ *
+ * @param string $name Product name.
+ * @param array  $item Cart item.
+ */
+function frish_checkout_name( $name, $item ): string {
+	return is_checkout() ? $item['data']->get_image( 'woocommerce_gallery_thumbnail', array( 'alt' => '' ) ) . '<span class="summary-name">' . $name . '</span>' : (string) $name;
+}
+add_filter( 'woocommerce_cart_item_name', 'frish_checkout_name', 10, 2 );
+
+/**
+ * In the order summary, let the quantity be changed and the product taken out. The buttons use
+ * the address of the side cart.
+ *
+ * @param string $html Quantity as WooCommerce prints it.
+ * @param array  $item Cart item.
+ * @param string $key  Cart item key.
+ */
+function frish_checkout_quantity( $html, $item, $key ): string {
+	$name = $item['data']->get_name();
+	$most = $item['data']->get_max_purchase_quantity();
+	ob_start();
+	echo '<span class="summary-tools" data-key="' . esc_attr( $key ) . '">';
+	if ( ! $item['data']->is_sold_individually() ) {
+		/* translators: %s: product name. */
+		printf( '<span class="quantity"><button type="button" class="quantity__button" data-summary="%d" aria-label="%s">-</button><span>%s</span>', absint( $item['quantity'] ) - 1, esc_attr( sprintf( __( 'פחות יחידות: %s', 'frish-theme' ), $name ) ), esc_html( $item['quantity'] ) );
+		/* translators: %s: product name. */
+		printf( '<button type="button" class="quantity__button" data-summary="%d" aria-label="%s"%s>+</button></span>', absint( $item['quantity'] ) + 1, esc_attr( sprintf( __( 'יותר יחידות: %s', 'frish-theme' ), $name ) ), $most > 0 && $item['quantity'] >= $most ? ' disabled' : '' );
+	}
+	/* translators: %s: product name. */
+	printf( '<button type="button" class="summary-tools__remove" data-summary="0" aria-label="%s">', esc_attr( sprintf( __( 'הסרה: %s', 'frish-theme' ), $name ) ) );
+	frish_icon( 'close', 14 );
+	echo '</button></span>';
+	return (string) ob_get_clean();
+}
+add_filter( 'woocommerce_checkout_cart_item_quantity', 'frish_checkout_quantity', 10, 3 );
+
+/**
+ * What the buttons of the order summary need: where to send the change, and a token.
+ */
+function frish_checkout_summary_data(): void {
+	printf( '<div data-summary-url="%s" data-token="%s" hidden></div>', esc_url( WC_AJAX::get_endpoint( 'frish_cart' ) ), esc_attr( wp_create_nonce( 'woocommerce-cart' ) ) );
+}
+add_action( 'woocommerce_checkout_before_order_review', 'frish_checkout_summary_data' );
+
 // Prices of delivery are shown in the cart and in the checkout, so the calculator is not needed.
 add_filter( 'pre_option_woocommerce_enable_shipping_calc', static fn() => 'no' );
 

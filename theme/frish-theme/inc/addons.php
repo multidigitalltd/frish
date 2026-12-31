@@ -37,7 +37,8 @@ function frish_addon_name( WC_Product $extra ): string {
 function frish_print_addons(): void {
 	global $product;
 	$extras = $product instanceof WC_Product ? frish_addons( $product->get_id() ) : array();
-	if ( ! $extras ) {
+	// Above the combinations, where there are any.
+	if ( ! $extras || $product->is_type( 'variable' ) !== doing_action( 'woocommerce_before_variations_form' ) ) {
 		return;
 	}
 	$one = count( $extras ) > 1 && 'yes' === get_post_meta( $product->get_id(), FRISH_ADDONS_ONE, true );
@@ -52,6 +53,7 @@ function frish_print_addons(): void {
 	}
 	echo '</fieldset>';
 }
+add_action( 'woocommerce_before_variations_form', 'frish_print_addons' );
 add_action( 'woocommerce_before_add_to_cart_button', 'frish_print_addons' );
 
 /**

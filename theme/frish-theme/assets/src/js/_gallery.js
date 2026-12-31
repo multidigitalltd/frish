@@ -14,6 +14,11 @@ if (track && track.children.length) {
   const mark = (index) => {
     current = index;
     thumbs.forEach((thumb, at) => (at === index ? thumb.setAttribute('aria-current', 'true') : thumb.removeAttribute('aria-current')));
+    const strip = thumbs[index] && thumbs[index].closest('ul');
+    if (strip) {
+      const [box, item] = [strip.getBoundingClientRect(), thumbs[index].getBoundingClientRect()];
+      strip.scrollBy({ top: item.top - box.top - (box.height - item.height) / 2, left: item.left - box.left - (box.width - item.width) / 2, behavior: calm() ? 'auto' : 'smooth' });
+    }
   };
   const go = (index) => {
     const sign = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
@@ -46,6 +51,18 @@ if (track && track.children.length) {
   dialog.addEventListener('close', () => {
     go(current);
     links[current].focus({ preventScroll: true });
+  });
+
+  // The picture grows under the pointer and follows it.
+  links.forEach((link) => {
+    const picture = link.querySelector('img');
+    link.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      const box = link.getBoundingClientRect();
+      picture.style.transformOrigin = `${(100 * (event.clientX - box.left)) / box.width}% ${(100 * (event.clientY - box.top)) / box.height}%`;
+      link.classList.add('is-near');
+    });
+    link.addEventListener('pointerleave', () => link.classList.remove('is-near'));
   });
 
   // The variation's own image takes the first place, and leaves it when the choice is cleared.

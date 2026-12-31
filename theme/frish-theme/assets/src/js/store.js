@@ -30,4 +30,27 @@ const pickup = () => {
 document.addEventListener('change', (event) => event.target.matches('input[name^="shipping_method"]') && pickup());
 pickup();
 
+/** Quantities in the order summary of the checkout. */
+document.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-summary]');
+  if (!button) return;
+  const data = document.querySelector('[data-summary-url]');
+  const table = button.closest('table');
+  if (table.hasAttribute('aria-busy')) return;
+  table.setAttribute('aria-busy', 'true');
+  const body = new URLSearchParams({ key: button.closest('[data-key]').dataset.key, quantity: button.dataset.summary, token: data.dataset.token });
+  try {
+    const answer = await (await fetch(data.dataset.summaryUrl, { method: 'POST', credentials: 'same-origin', body })).json();
+    if (!answer.count) {
+      window.location.reload();
+      return;
+    }
+    document.dispatchEvent(new CustomEvent('frish:cart', { detail: answer.count }));
+    withJQuery(($) => $(document.body).trigger('update_checkout'));
+  } catch (error) {
+    window.location.reload();
+  }
+  table.removeAttribute('aria-busy');
+});
+
 withJQuery(($) => $(document.body).on('updated_wc_div', steppers).on('updated_checkout', pickup));

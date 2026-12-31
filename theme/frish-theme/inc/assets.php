@@ -129,12 +129,12 @@ add_action( 'wp_enqueue_scripts', 'frish_enqueue' );
 
 /**
  * Before the page paints: mark it as scripted, so the mobile menu starts closed, and apply the
- * accessibility choices kept in this browser. Without JavaScript the menu stays open and usable.
+ * accessibility choices and the shop's view kept in this browser. Without JavaScript the menu stays open and usable.
  */
 function frish_js_class(): void {
 	$css = frish_asset( 'css', 'a11y' );
 	wp_print_inline_script_tag(
-		'(function(d){d.classList.add("js");try{var c=localStorage.getItem("frish_a11y");if(!c)return;d.dataset.a11y=c;'
+		'(function(d){d.classList.add("js");try{var v=localStorage.getItem("frish_view");if(v)d.dataset.view=v;var c=localStorage.getItem("frish_a11y");if(!c)return;d.dataset.a11y=c;'
 		. 'var l=document.createElement("link");l.rel="stylesheet";l.id="a11y-css";l.blocking="render";l.href=' . wp_json_encode( $css ? $css['url'] . '?ver=' . $css['ver'] : '' ) . ';document.head.append(l)}catch(e){}})(document.documentElement)'
 	);
 }

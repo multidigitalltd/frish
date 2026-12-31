@@ -18,19 +18,23 @@ get_header();
 				the_post();
 				?>
 				<li class="post">
-					<?php
-					the_post_thumbnail(
-						'medium_large',
-						array(
-							'class' => 'post__image',
-							'alt'   => '',
-							'sizes' => '(max-width: 767px) calc(100vw - 40px), 400px',
-						)
-					);
-					?>
+					<div class="post__media">
+						<?php
+						the_post_thumbnail(
+							'medium_large',
+							array(
+								'class' => 'post__image',
+								'alt'   => '',
+								'sizes' => '(max-width: 767px) calc(100vw - 40px), 400px',
+							)
+						);
+						?>
+						<time class="post__date" datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><b><?php echo esc_html( get_the_date( 'j' ) ); ?></b><?php echo esc_html( get_the_date( 'M Y' ) ); ?></time>
+					</div>
+					<?php the_category( ' ' ); ?>
 					<h2 class="post__title"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
-					<p class="content__date"><time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time></p>
 					<p><?php echo esc_html( wp_trim_words( get_the_excerpt(), 24 ) ); ?></p>
+					<span class="post__more" aria-hidden="true"><?php esc_html_e( 'להמשך הקריאה', 'frish-theme' ); ?></span>
 				</li>
 			<?php endwhile; ?>
 		</ul>

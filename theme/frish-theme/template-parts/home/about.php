@@ -20,6 +20,6 @@ if ( '' === $args['text'] ) {
 		?>
 	</div>
 	<?php if ( $args['image'] ) : ?>
-		<div class="about__frame"><?php frish_image( $args['image'], 'about__image', '(max-width: 767px) calc(100vw - 40px), 620px' ); ?></div>
+		<div class="about__frame anim anim--side"><?php frish_image( $args['image'], 'about__image', '(max-width: 767px) calc(100vw - 40px), 620px' ); ?></div>
 	<?php endif; ?>
 </section>

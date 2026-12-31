@@ -79,12 +79,12 @@ async function drawer() {
   await box.locator('[data-step="1"]').click();
   await box.locator('[data-step="1"]').click();
   await settle(page);
-  check('side cart: quick presses add up', (await box.locator('[data-count]').textContent()) === '3' && (await page.locator('[data-cart-count]').textContent()) === '3');
+  check('side cart: quick presses add up', (await box.locator('[data-count]').textContent()) === '3' && (await page.locator('[data-cart-count]').first().textContent()) === '3');
   check('side cart: the focus stays on the button', await page.evaluate(() => document.activeElement.dataset.step === '1'));
   await audit(page, 'side cart');
   await box.locator('[data-remove]').click();
   await box.locator('.drawer__empty').waitFor();
-  check('side cart: empties, and the count goes', await page.locator('[data-cart-count]').isHidden());
+  check('side cart: empties, and the count goes', await page.locator('[data-cart-count]').first().isHidden());
   await page.keyboard.press('Escape');
   check('side cart: Escape closes it', !(await box.isVisible()));
   await page.goto(`${base}/shop/`);
@@ -92,7 +92,7 @@ async function drawer() {
   await box.locator('.drawer__item').waitFor();
   check('side cart: opens from a card', (await box.locator('.drawer__item').count()) === 1);
   await page.reload();
-  await page.locator('[data-open-cart]').click();
+  await page.locator('[data-open-cart]').first().click();
   await box.locator('.drawer__item').waitFor();
   check('side cart: opens from the header with what is inside', true);
   const refused = await page.evaluate(async (url) => (await fetch(url, { method: 'POST', body: new URLSearchParams({ key: 'x', quantity: 0, token: 'bad' }) })).json(), await box.getAttribute('data-drawer'));
@@ -153,7 +153,7 @@ const order = async (name, product, method, sum, address = true) => {
   await page.waitForURL(/order-received/);
   const total = money(await page.locator('.woocommerce-order-overview__total .amount').textContent());
   check(`${name}: the order is placed with the right sum`, total === product.prices.price / 100 + sum, String(total));
-  check(`${name}: the cart is empty afterwards`, await page.locator('[data-cart-count]').isHidden());
+  check(`${name}: the cart is empty afterwards`, await page.locator('[data-cart-count]').first().isHidden());
   if (method === 'flat_rate') await audit(page, 'thank you');
   clean(page, name);
 };

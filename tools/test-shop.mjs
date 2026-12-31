@@ -1,7 +1,7 @@
 /**
  * Listing, product, quick view, wishlist and search checks in a real browser, on a local seeded site.
  *
- * Usage: node tools/test-shop.mjs http://localhost:8080 [listing|plain|phone|product|quick|wishlist|search|brand|extras|reviews]
+ * Usage: node tools/test-shop.mjs http://localhost:8080 [listing|plain|phone|product|buyNow|quick|wishlist|search|brand|extras|reviews]
  */
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -51,7 +51,7 @@ const plainName = (p) => p.name.replace(/&[^;]+;/g, ' ').split(/\s+/).slice(0, 4
 async function listing() {
   const page = await open(category);
   await audit(page, 'category');
-  check('category: 24 products and one h1', (await page.locator('.grid > li').count()) === 24 && (await page.locator('h1').count()) === 1);
+  check('category: 12 products and one h1', (await page.locator('.grid > li').count()) === 12 && (await page.locator('h1').count()) === 1);
   const all = await total(page);
   await page.locator('[name="sale"]').check();
   await page.waitForURL(/sale=1/);
@@ -79,11 +79,39 @@ async function listing() {
   await page.waitForLoadState();
   check('filter: back returns to the earlier list', !page.url().includes('orderby'));
 
+  const views = await open(category);
+  await views.locator('[name="per_page"][value="18"] + *, label:has([name="per_page"][value="18"])').first().click();
+  await views.waitForURL(/per_page=18/);
+  await views.waitForFunction(() => document.querySelectorAll('.grid > li').length === 18);
+  check('view: 18 products at a time', true);
+  const columns = () => views.locator('[data-grid]').evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
+  const counts = [];
+  for (const view of ['list', '2', '3', '4']) {
+    await views.locator(`[data-view-set="${view}"]`).click();
+    counts.push(await columns());
+  }
+  check('view: list, two, three and four in a row', counts.join() === '1,2,3,4', counts.join());
+  await views.locator('[data-view-set="3"]').click();
+  await views.reload();
+  check('view: kept after a reload', (await columns()) === 3);
+  await views.locator('[name="stock"]').check();
+  await views.waitForURL(/stock=1/);
+  check('filter: in stock', (await views.locator('.grid .card__action--out').count()) === 0 && (await total(views)) > 0);
+  await views.evaluate(() => window.scrollTo(0, document.body.scrollHeight - 1800));
+  await views.waitForFunction(() => document.querySelectorAll('.grid > li').length > 18);
+  check('more: products come while scrolling', true);
+  clean(views, 'view');
+  const pictures = await open('/?s=סובינקס&post_type=product');
+  await pictures.locator('.grid .card[data-second]').first().hover();
+  await pictures.locator('.card__second.is-ready').first().waitFor();
+  check('card: the second picture comes under the pointer', true);
+
   const more = await open(category);
   await more.locator('[data-more-link]').click();
-  await more.waitForFunction(() => document.querySelectorAll('.grid > li').length > 24);
+  await more.waitForFunction(() => document.querySelectorAll('.grid > li').length > 12);
+  await more.waitForTimeout(300);
   const names = await more.locator('.grid .card__link').evaluateAll((a) => a.map((x) => x.href));
-  check('more: adds products without repeating', names.length === 48 && new Set(names).size === 48, String(names.length));
+  check('more: adds products without repeating', names.length === 24 && new Set(names).size === 24, String(names.length));
   clean(page, 'category');
   clean(more, 'more');
 }
@@ -129,7 +157,7 @@ async function product() {
   await page.locator('.quantity__button').last().click();
   await page.locator('.single_add_to_cart_button').click();
   await page.locator('.drawer .drawer__item').waitFor();
-  check('product: two are in the cart', (await page.locator('[data-cart-count]').textContent()) === '2');
+  check('product: two are in the cart', (await page.locator('[data-cart-count]').first().textContent()) === '2');
   const cart = await page.evaluate(async (url) => (await fetch(url)).json(), `${base}/wp-json/wc/store/v1/cart`);
   check('product: the right combination was added', String(cart.items[0].id) === id && cart.items[0].quantity === 2);
   await page.keyboard.press('Escape');
@@ -176,8 +204,25 @@ async function product() {
   }
   await single.locator('.single_add_to_cart_button').click();
   await single.locator('.drawer .drawer__item').waitFor();
-  check('simple: added to the cart', (await single.locator('[data-cart-count]').textContent()) === '1');
+  check('simple: added to the cart', (await single.locator('[data-cart-count]').first().textContent()) === '1');
   clean(single, 'simple');
+}
+
+async function buyNow() {
+  const page = await open(simple[0].permalink);
+  await page.locator('.buy-now').click();
+  await page.waitForURL(/checkout/);
+  check('buy now: leads to the checkout with the product', (await page.locator('#order_review .cart_item').count()) === 1);
+  await page.locator('[data-summary="2"]').click();
+  await page.waitForFunction(() => document.querySelector('#order_review .quantity > span')?.textContent === '2');
+  check('checkout: the quantity changes in the summary', (await page.locator('[data-cart-count]').first().textContent()) === '2');
+  await page.locator('[data-summary="0"]').click();
+  await page.waitForURL(/cart/);
+  check('checkout: taking out the last product leads to the empty cart', await page.locator('.cart-empty').isVisible());
+  clean(page, 'buy now');
+  const plainPage = await open(simple[0].permalink, 1300, { javaScriptEnabled: false });
+  await plainPage.locator('.buy-now').click();
+  check('buy now: works without a script', plainPage.url().includes('/checkout') && (await plainPage.locator('#order_review .cart_item').count()) === 1, plainPage.url());
 }
 
 async function quick() {
@@ -191,7 +236,7 @@ async function quick() {
   await choose(dialog);
   await dialog.locator('.single_add_to_cart_button').click();
   await page.locator('.drawer .drawer__item').waitFor();
-  check('quick view: adds the chosen combination', (await page.locator('[data-cart-count]').textContent()) === '1');
+  check('quick view: adds the chosen combination', (await page.locator('[data-cart-count]').first().textContent()) === '1');
   await page.keyboard.press('Escape');
   check('quick view: closed once the side cart opened', !(await dialog.isVisible()) && !(await page.locator('.drawer').isVisible()));
   clean(page, 'quick view');
@@ -222,7 +267,7 @@ async function search() {
   await page.waitForURL(/sale=1/);
   const left = await total(page);
   check('search: filtering keeps the search', left > 0 && left < all && page.url().includes('s='), `${left}/${all}`);
-  check('search: the results fill the page', (await page.locator('.grid > li').first().boundingBox()).width > 250);
+  check('search: the results fill the page', (await page.locator('.grid > li').first().boundingBox()).width > 220);
   await audit(page, 'search');
   const none = await open('/?s=zzzzqq&post_type=product');
   check('search: says when nothing was found', (await none.locator('.listing__empty').textContent()).includes('לא נמצאו'));
@@ -275,7 +320,7 @@ async function reviews() {
   clean(page, 'reviews');
 }
 
-const jobs = [listing, plain, phone, product, quick, wishlist, search, brand, extras, reviews];
+const jobs = [listing, plain, phone, product, buyNow, quick, wishlist, search, brand, extras, reviews];
 const only = process.argv[3];
 const queue = jobs.filter((job) => !only || job.name === only);
 await Promise.all([1, 2, 3, 4].map(async () => {

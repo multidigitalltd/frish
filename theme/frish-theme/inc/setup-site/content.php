@@ -14,7 +14,7 @@ const FRISH_CONTENT_BACKUP = 'frish_content_backup';
  * Text of the about page, as it is on the site today.
  */
 function frish_content_about(): string {
-	$text  = "<!-- wp:heading -->\n<h2 class=\"wp-block-heading\">מי אנחנו?</h2>\n<!-- /wp:heading -->\n";
+	$text  = '';
 	$parts = array(
 		'<strong>מורשת של איכות במוצרי תינוקות, למעלה מ-40 שנה.</strong>',
 		'\'פריש\' הוא מותג ותיק ומוביל בענף מוצרי התינוקות, המשרת נאמנה את קהל לקוחותיו במשך למעלה מ-40 שנה. אנו מביאים עמנו מורשת של ניסיון מצטבר, מקצועיות ואמינות, ההופכים את "פריש" לכתובת המרכזית להכנות לקראת הלידה וההורות.',
@@ -169,4 +169,5 @@ function frish_content_undo(): void {
 		wp_trash_post( $backup['created'] );
 	}
 	delete_option( FRISH_CONTENT_BACKUP );
+	delete_option( 'frish_page_images_imported' );
 }

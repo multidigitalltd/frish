@@ -10,8 +10,17 @@
 
 defined( 'ABSPATH' ) || exit;
 
-// Divides into rows of 3 on a computer and 2 on a phone.
-add_filter( 'loop_shop_per_page', static fn() => 24, 20 );
+// Numbers of products on a page that the visitor may choose from. The first is the default.
+const FRISH_PER_PAGE = array( 12, 9, 18, 24 );
+
+/**
+ * Products on a page: the number in the address, when it is one of those offered.
+ */
+function frish_per_page(): int {
+	$chosen = absint( frish_query_value( 'per_page' ) );
+	return in_array( $chosen, FRISH_PER_PAGE, true ) ? $chosen : FRISH_PER_PAGE[0];
+}
+add_filter( 'loop_shop_per_page', 'frish_per_page', 20 );
 
 /**
  * Join the checkboxes of a form that was sent without JavaScript into the short address the
@@ -59,7 +68,7 @@ function frish_chosen_terms( string $key ): array {
 }
 
 /**
- * Apply the category, color and size filters. WooCommerce itself applies brand and price.
+ * Apply the category, color, size and stock filters. WooCommerce itself applies brand and price.
  *
  * @param array $tax_query Taxonomy conditions of the product query.
  * @return array
@@ -79,6 +88,14 @@ function frish_term_filters( $tax_query ) {
 				'terms'    => $chosen,
 			);
 		}
+	}
+	if ( ! is_admin() && '1' === frish_query_value( 'stock' ) ) {
+		$tax_query[] = array(
+			'taxonomy' => 'product_visibility',
+			'field'    => 'name',
+			'terms'    => 'outofstock',
+			'operator' => 'NOT IN',
+		);
 	}
 	return $tax_query;
 }
@@ -104,7 +121,7 @@ add_action( 'pre_get_posts', 'frish_sale_filter', 30 );
  * Whether the visitor has filtered this page.
  */
 function frish_is_filtered(): bool {
-	foreach ( array( 'cats', 'filter_product_brand', 'colors', 'sizes', 'min_price', 'max_price', 'sale' ) as $key ) {
+	foreach ( array( 'cats', 'filter_product_brand', 'colors', 'sizes', 'min_price', 'max_price', 'sale', 'stock' ) as $key ) {
 		if ( '' !== frish_query_value( $key ) ) {
 			return true;
 		}
@@ -121,7 +138,7 @@ function frish_is_filtered(): bool {
  */
 function frish_filtered_robots( $robots ) {
 	$product  = is_singular( 'product' ) ? wc_get_product( get_queried_object_id() ) : null;
-	$filtered = ( is_shop() || is_product_taxonomy() ) && ( frish_is_filtered() || '' !== frish_query_value( 'orderby' ) );
+	$filtered = ( is_shop() || is_product_taxonomy() ) && ( frish_is_filtered() || '' !== frish_query_value( 'orderby' ) . frish_query_value( 'per_page' ) );
 	if ( $filtered || ( $product && ! frish_has_price( $product ) ) ) {
 		$robots['noindex'] = true;
 		$robots['follow']  = true;
@@ -174,8 +191,8 @@ function frish_listing_ids(): array {
 }
 
 /**
- * What can be filtered on this page: the products of every category, brand, color and size, how many are on
- * sale, and the price range.
+ * What can be filtered on this page: the products of every category, brand, color and size, how
+ * many are on sale, and the price range.
  *
  * @return array{terms: array<string, array<int, int>>, sale: int, min: int, max: int}
  */
@@ -306,6 +323,58 @@ function frish_filter_groups(): array {
 	);
 	// A single choice that is not chosen filters nothing.
 	return array_filter( $groups, static fn( $group ) => count( $group['choices'] ) > 1 || array_filter( array_column( $group['choices'], 'checked' ) ) );
+}
+
+/**
+ * Categories to choose from above the list: those under this one, or the departments of the shop.
+ *
+ * @return array<int, array{name: string, url: string, image: int}>
+ */
+function frish_category_circles(): array {
+	if ( is_tax( 'product_brand' ) ) {
+		return array();
+	}
+	$parent  = is_product_category() ? get_queried_object_id() : 0;
+	$key     = 'frish_circles_' . md5( FRISH_VERSION . $parent . WC_Cache_Helper::get_transient_version( 'product' ) );
+	$circles = get_transient( $key );
+	if ( is_array( $circles ) ) {
+		return $circles;
+	}
+	$circles = array();
+	$terms   = get_terms(
+		array(
+			'taxonomy' => 'product_cat',
+			'parent'   => $parent,
+			'exclude'  => array( (int) get_option( 'default_product_cat' ) ),
+		)
+	);
+	foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+		if ( ! frish_term_has_products( $term ) ) {
+			continue;
+		}
+		$image = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
+		if ( ! $image ) {
+			$newest = wc_get_products(
+				array(
+					'status'           => 'publish',
+					'visibility'       => 'catalog',
+					'category'         => array( $term->slug ),
+					'limit'            => 1,
+					'orderby'          => 'date',
+					'frish_priced'     => true,
+					'frish_with_image' => true,
+				)
+			);
+			$image  = $newest ? (int) $newest[0]->get_image_id() : 0;
+		}
+		$circles[] = array(
+			'name'  => $term->name,
+			'url'   => (string) get_term_link( $term ),
+			'image' => $image,
+		);
+	}
+	set_transient( $key, $circles, DAY_IN_SECONDS );
+	return $circles;
 }
 
 /**

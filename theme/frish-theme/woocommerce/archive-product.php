@@ -19,19 +19,55 @@ $frish_intro  = $frish_term && ! is_paged() ? $frish_term->description : '';
 /* translators: %s: search phrase. */
 $frish_title = is_search() ? sprintf( __( 'תוצאות חיפוש: %s', 'frish-theme' ), get_search_query( false ) ) : woocommerce_page_title( false );
 
+$frish_circles = is_paged() ? array() : frish_category_circles();
+$frish_low     = max( $frish_facets['min'], absint( frish_query_value( 'min_price' ) ) );
+$frish_high    = absint( frish_query_value( 'max_price' ) );
+$frish_high    = $frish_high ? min( $frish_facets['max'], $frish_high ) : $frish_facets['max'];
+$frish_stock   = array_filter(
+	array(
+		'sale'  => $frish_facets['sale'] ? __( 'במבצע', 'frish-theme' ) : '',
+		'stock' => __( 'במלאי', 'frish-theme' ),
+	)
+);
+$frish_views   = array(
+	'list' => __( 'רשימה', 'frish-theme' ),
+	'2'    => __( '2 בשורה', 'frish-theme' ),
+	'3'    => __( '3 בשורה', 'frish-theme' ),
+	'4'    => __( '4 בשורה', 'frish-theme' ),
+);
+
 get_header( 'shop' );
 do_action( 'woocommerce_before_main_content' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce hook.
-woocommerce_breadcrumb();
-?>
-<header class="listing-head">
-	<?php if ( $frish_logo ) : ?>
-		<img class="listing-head__logo" src="<?php echo esc_url( (string) wp_get_attachment_image_url( $frish_logo, 'medium' ) ); ?>" alt="" width="150" height="80">
-	<?php endif; ?>
-	<h1><?php echo esc_html( $frish_title ); ?></h1>
-	<?php if ( '' !== trim( $frish_intro ) ) : ?>
-		<div class="listing-head__intro"><?php echo wp_kses_post( wc_format_content( $frish_intro ) ); ?></div>
-	<?php endif; ?>
-</header>
+if ( $frish_circles ) :
+	_prime_post_caches( array_filter( array_column( $frish_circles, 'image' ) ), false );
+	?>
+	<nav class="circles" data-carousel aria-label="<?php esc_attr_e( 'קטגוריות', 'frish-theme' ); ?>">
+		<ul class="circles__track" data-track>
+			<?php foreach ( $frish_circles as $frish_circle ) : ?>
+				<li>
+					<a class="circle" href="<?php echo esc_url( $frish_circle['url'] ); ?>">
+						<span class="circle__image">
+							<?php
+							echo wp_get_attachment_image(
+								$frish_circle['image'],
+								'woocommerce_thumbnail',
+								false,
+								array(
+									'alt'     => '',
+									'sizes'   => '150px',
+									'loading' => 'eager',
+								)
+							);
+							?>
+						</span>
+						<span class="circle__name"><?php echo esc_html( $frish_circle['name'] ); ?></span>
+					</a>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+		<?php frish_carousel_buttons(); ?>
+	</nav>
+<?php endif; ?>
 <div class="listing" data-listing>
 	<div class="filters">
 		<button class="filters__toggle" type="button" aria-expanded="false" aria-controls="filters" data-filters-toggle>
@@ -44,8 +80,28 @@ woocommerce_breadcrumb();
 			<?php foreach ( $frish_fields as $frish_name => $frish_value ) : ?>
 				<input type="hidden" name="<?php echo esc_attr( $frish_name ); ?>" value="<?php echo esc_attr( $frish_value ); ?>">
 			<?php endforeach; ?>
-			<?php if ( $frish_facets['sale'] ) : ?>
-				<label class="check check--sale"><input type="checkbox" name="sale" value="1"<?php checked( '1', frish_query_value( 'sale' ) ); ?>> <?php esc_html_e( 'רק מוצרים במבצע', 'frish-theme' ); ?></label>
+			<?php if ( $frish_facets['max'] > $frish_facets['min'] ) : ?>
+				<fieldset class="filters__group" data-price>
+					<legend><?php esc_html_e( 'סינון לפי מחיר', 'frish-theme' ); ?></legend>
+					<div class="range" style="--from:<?php echo esc_attr( round( 100 * ( $frish_low - $frish_facets['min'] ) / ( $frish_facets['max'] - $frish_facets['min'] ), 2 ) ); ?>%;--to:<?php echo esc_attr( round( 100 * ( $frish_high - $frish_facets['min'] ) / ( $frish_facets['max'] - $frish_facets['min'] ), 2 ) ); ?>%">
+						<input type="range" name="min_price" min="<?php echo absint( $frish_facets['min'] ); ?>" max="<?php echo absint( $frish_facets['max'] ); ?>" value="<?php echo absint( $frish_low ); ?>" aria-label="<?php esc_attr_e( 'מחיר מ-', 'frish-theme' ); ?>">
+						<input type="range" name="max_price" min="<?php echo absint( $frish_facets['min'] ); ?>" max="<?php echo absint( $frish_facets['max'] ); ?>" value="<?php echo absint( $frish_high ); ?>" aria-label="<?php esc_attr_e( 'מחיר עד', 'frish-theme' ); ?>">
+					</div>
+					<div class="range__foot">
+						<p><?php esc_html_e( 'מחיר:', 'frish-theme' ); ?> <bdi data-low><?php echo esc_html( number_format_i18n( $frish_low ) ); ?></bdi> ₪ – <bdi data-high><?php echo esc_html( number_format_i18n( $frish_high ) ); ?></bdi> ₪</p>
+						<button class="range__apply" type="submit"><?php esc_html_e( 'סינון', 'frish-theme' ); ?></button>
+					</div>
+				</fieldset>
+			<?php endif; ?>
+			<?php if ( $frish_stock ) : ?>
+				<fieldset class="filters__group">
+					<legend><?php esc_html_e( 'מצב המלאי', 'frish-theme' ); ?></legend>
+					<div class="filters__choices">
+						<?php foreach ( $frish_stock as $frish_key => $frish_label ) : ?>
+							<label class="check"><input type="checkbox" name="<?php echo esc_attr( $frish_key ); ?>" value="1"<?php checked( '1', frish_query_value( $frish_key ) ); ?>> <?php echo esc_html( $frish_label ); ?></label>
+						<?php endforeach; ?>
+					</div>
+				</fieldset>
 			<?php endif; ?>
 			<?php foreach ( $frish_groups as $frish_group ) : ?>
 				<fieldset class="filters__group">
@@ -63,23 +119,22 @@ woocommerce_breadcrumb();
 					</div>
 				</fieldset>
 			<?php endforeach; ?>
-			<?php if ( $frish_facets['max'] > $frish_facets['min'] ) : ?>
-				<fieldset class="filters__group">
-					<legend><?php esc_html_e( 'מחיר (₪)', 'frish-theme' ); ?></legend>
-					<div class="filters__price">
-						<label><?php esc_html_e( 'מ-', 'frish-theme' ); ?>
-							<input type="number" inputmode="numeric" name="min_price" min="0" value="<?php echo esc_attr( frish_query_value( 'min_price' ) ); ?>" placeholder="<?php echo absint( $frish_facets['min'] ); ?>">
-						</label>
-						<label><?php esc_html_e( 'עד', 'frish-theme' ); ?>
-							<input type="number" inputmode="numeric" name="max_price" min="0" value="<?php echo esc_attr( frish_query_value( 'max_price' ) ); ?>" placeholder="<?php echo absint( $frish_facets['max'] ); ?>">
-						</label>
-					</div>
-				</fieldset>
-			<?php endif; ?>
 			<button class="filters__submit" type="submit"><?php esc_html_e( 'הצגת התוצאות', 'frish-theme' ); ?></button>
 		</form>
 	</div>
 	<div class="listing__main">
+		<header class="listing__head">
+			<?php if ( $frish_logo ) : ?>
+				<img class="listing__logo" src="<?php echo esc_url( (string) wp_get_attachment_image_url( $frish_logo, 'medium' ) ); ?>" alt="" width="150" height="80">
+			<?php endif; ?>
+			<?php
+			frish_section_heading( $frish_title, $frish_title, 'h1' );
+			woocommerce_breadcrumb();
+			?>
+			<?php if ( '' !== trim( $frish_intro ) ) : ?>
+				<div class="listing__intro"><?php echo wp_kses_post( wc_format_content( $frish_intro ) ); ?></div>
+			<?php endif; ?>
+		</header>
 		<div class="listing__bar">
 			<p role="status" data-status>
 				<?php
@@ -92,8 +147,19 @@ woocommerce_breadcrumb();
 					<a href="<?php echo esc_url( $frish_clear ); ?>"><?php esc_html_e( 'ניקוי הסינון', 'frish-theme' ); ?></a>
 				<?php endif; ?>
 			</p>
+			<fieldset class="perpage">
+				<legend><?php esc_html_e( 'הצגה:', 'frish-theme' ); ?></legend>
+				<?php foreach ( array( 9, 12, 18, 24 ) as $frish_number ) : ?>
+					<label><input type="radio" form="filters" name="per_page" value="<?php echo absint( $frish_number ); ?>"<?php checked( frish_per_page(), $frish_number ); ?><?php echo FRISH_PER_PAGE[0] === $frish_number ? ' data-default' : ''; ?>><span><?php echo absint( $frish_number ); ?><span class="screen-reader-text"> <?php esc_html_e( 'מוצרים בעמוד', 'frish-theme' ); ?></span></span></label>
+				<?php endforeach; ?>
+			</fieldset>
+			<div class="views" role="group" aria-label="<?php esc_attr_e( 'תצוגה', 'frish-theme' ); ?>" data-views>
+				<?php foreach ( $frish_views as $frish_key => $frish_label ) : ?>
+					<button type="button" class="views__button" data-view-set="<?php echo esc_attr( $frish_key ); ?>" aria-label="<?php echo esc_attr( $frish_label ); ?>" title="<?php echo esc_attr( $frish_label ); ?>" aria-pressed="false"><?php frish_icon( 'view-' . $frish_key, 22 ); ?></button>
+				<?php endforeach; ?>
+			</div>
 			<label class="listing__order">
-				<span><?php esc_html_e( 'מיון:', 'frish-theme' ); ?></span>
+				<span class="screen-reader-text"><?php esc_html_e( 'מיון:', 'frish-theme' ); ?></span>
 				<select name="orderby" form="filters">
 					<?php foreach ( frish_orders() as $frish_key => $frish_label ) : ?>
 						<option value="<?php echo esc_attr( $frish_key ); ?>"<?php selected( frish_query_value( 'orderby' ), $frish_key ); ?>><?php echo esc_html( $frish_label ); ?></option>
@@ -116,7 +182,8 @@ woocommerce_breadcrumb();
 							array(
 								'product' => wc_get_product( get_the_ID() ),
 								'heading' => 'h2',
-								'eager'   => $GLOBALS['wp_query']->current_post < 3,
+								'eager'   => $GLOBALS['wp_query']->current_post < 4,
+								'excerpt' => true,
 							)
 						);
 						echo '</li>';

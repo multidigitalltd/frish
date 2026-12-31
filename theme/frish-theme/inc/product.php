@@ -47,21 +47,109 @@ function frish_arrange_product(): void {
 	remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_sale_flash', 10 );
 	remove_action( 'woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20 );
 	remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_rating', 10 );
+	remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_excerpt', 20 );
 	remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_meta', 40 );
 	remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', 10 );
 	remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_upsell_display', 15 );
 	remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_related_products', 20 );
 
-	add_action( 'woocommerce_before_single_product', 'woocommerce_breadcrumb', 5 );
+	add_action( 'woocommerce_before_single_product', 'frish_product_top', 5 );
 	add_action( 'woocommerce_before_single_product_summary', 'frish_product_gallery', 20 );
 	add_action( 'woocommerce_single_product_summary', 'frish_product_brand', 3 );
 	add_action( 'woocommerce_single_product_summary', 'frish_product_ask', 29 );
 	add_action( 'woocommerce_single_product_summary', 'frish_product_wish', 35 );
+	add_action( 'woocommerce_single_product_summary', 'frish_product_trust', 36 );
+	add_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_excerpt', 38 );
 	add_action( 'woocommerce_single_product_summary', 'frish_product_meta', 40 );
 	add_action( 'woocommerce_after_single_product_summary', 'frish_product_details', 10 );
 	add_action( 'woocommerce_after_single_product_summary', 'frish_related_products', 20 );
 }
 add_action( 'init', 'frish_arrange_product' );
+
+/**
+ * Breadcrumb, and links to the products before and after this one.
+ */
+function frish_product_top(): void {
+	echo '<div class="product-top">';
+	woocommerce_breadcrumb();
+	add_filter( 'get_previous_post_where', 'frish_adjacent_priced' );
+	add_filter( 'get_next_post_where', 'frish_adjacent_priced' );
+	$links = array(
+		array( 'prev', get_adjacent_post( true, '', true, 'product_cat' ), __( 'המוצר הקודם:', 'frish-theme' ) ),
+		array( 'next', get_adjacent_post( true, '', false, 'product_cat' ), __( 'המוצר הבא:', 'frish-theme' ) ),
+	);
+	remove_filter( 'get_previous_post_where', 'frish_adjacent_priced' );
+	remove_filter( 'get_next_post_where', 'frish_adjacent_priced' );
+	echo '<nav class="beside" aria-label="' . esc_attr__( 'מוצרים סמוכים', 'frish-theme' ) . '">';
+	foreach ( $links as $at => list( $side, $post, $label ) ) {
+		if ( 1 === $at ) {
+			echo '<a class="beside__link" href="' . esc_url( wc_get_page_permalink( 'shop' ) ) . '" aria-label="' . esc_attr__( 'לכל המוצרים', 'frish-theme' ) . '" title="' . esc_attr__( 'לכל המוצרים', 'frish-theme' ) . '">';
+			frish_icon( 'view-2', 18 );
+			echo '</a>';
+		}
+		$other = $post instanceof WP_Post ? wc_get_product( $post ) : null;
+		if ( ! $other ) {
+			continue;
+		}
+		echo '<a class="beside__link beside__link--' . esc_attr( $side ) . '" href="' . esc_url( $other->get_permalink() ) . '">';
+		frish_icon( 'next', 18 );
+		echo '<span class="screen-reader-text">' . esc_html( $label ) . '</span><span class="beside__card">';
+		echo $other->get_image( 'woocommerce_gallery_thumbnail', array( 'alt' => '', 'loading' => 'lazy', 'fetchpriority' => 'low' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped, WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- WooCommerce image markup.
+		echo '<span>' . esc_html( $other->get_name() ) . '<span class="price">' . wp_kses_post( $other->get_price_html() ) . '</span></span></span></a>';
+	}
+	echo '</nav></div>';
+}
+
+/**
+ * Leave products without a price, and hidden ones, out of the links to the products beside this one.
+ *
+ * @param string $where WHERE clause of the query, where the post is "p".
+ */
+function frish_adjacent_priced( $where ): string {
+	global $wpdb;
+	$hidden = absint( wc_get_product_visibility_term_ids()['exclude-from-catalog'] );
+	return $where . " AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}wc_product_meta_lookup priced WHERE priced.product_id = p.ID AND priced.min_price > 0 ) AND NOT EXISTS ( SELECT 1 FROM {$wpdb->term_relationships} hidden WHERE hidden.object_id = p.ID AND hidden.term_taxonomy_id = {$hidden} )";
+}
+
+/**
+ * A second button that goes straight to the checkout. Without a script the form sends it, and
+ * the filter below leads there.
+ */
+function frish_buy_now_button(): void {
+	global $product;
+	if ( ! $product instanceof WC_Product || $product->is_type( array( 'grouped', 'external' ) ) ) {
+		return;
+	}
+	printf(
+		'<button type="submit" class="buy-now" name="add-to-cart" value="%d" formaction="%s" data-buy-now="%s">%s</button>',
+		absint( $product->get_id() ),
+		esc_url( add_query_arg( 'buy-now', '1', $product->get_permalink() ) ),
+		esc_url( wc_get_checkout_url() ),
+		esc_html__( 'קנייה עכשיו', 'frish-theme' )
+	);
+}
+add_action( 'woocommerce_after_add_to_cart_button', 'frish_buy_now_button' );
+
+add_filter(
+	'woocommerce_add_to_cart_redirect',
+	static fn( $url ) => isset( $_GET['buy-now'] ) ? wc_get_checkout_url() : $url // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only chooses the next page.
+);
+
+/**
+ * What the store promises, below the buttons.
+ */
+function frish_product_trust(): void {
+	$promises = array(
+		'delivery' => array( __( 'משלוחים לכל הארץ', 'frish-theme' ), 59 ),
+		'warranty' => array( __( 'אחריות יבואן רשמי', 'frish-theme' ), 30 ),
+		'service'  => array( __( 'שירות ללא תחרות', 'frish-theme' ), 29 ),
+	);
+	echo '<ul class="trust">';
+	foreach ( $promises as $icon => list( $text, $width ) ) {
+		printf( '<li><img src="%s" alt="" width="%d" height="38" loading="lazy">%s</li>', esc_url( FRISH_URI . "/assets/img/trust-{$icon}.svg" ), absint( $width ), esc_html( $text ) );
+	}
+	echo '</ul>';
+}
 
 /**
  * Take WooCommerce's own brand line off the product page: the brand is shown above the name.
@@ -183,10 +271,21 @@ function frish_product_badge( WC_Product $product ): void {
 	if ( ! $product->is_on_sale() ) {
 		return;
 	}
-	$full = $product->is_type( 'simple' ) ? (float) $product->get_regular_price() : 0;
-	$off  = $full > 0 ? (int) round( 100 - 100 * (float) $product->get_price() / $full ) : 0;
-	/* translators: %d: percentage taken off the price. */
-	echo '<span class="badge">' . esc_html( $off > 0 ? sprintf( __( '%d%% הנחה', 'frish-theme' ), $off ) : __( 'מבצע', 'frish-theme' ) ) . '</span>';
+	// Of the combinations of a product, the one with the most taken off.
+	$prices = $product->is_type( 'variable' ) ? $product->get_variation_prices() : array(
+		'regular_price' => array( $product->get_regular_price() ),
+		'price'         => array( $product->get_price() ),
+	);
+	$off    = 0;
+	foreach ( $prices['regular_price'] as $id => $full ) {
+		$off = (float) $full > 0 ? max( $off, (int) round( 100 - 100 * (float) $prices['price'][ $id ] / (float) $full ) ) : $off;
+	}
+	if ( $off > 0 ) {
+		/* translators: %d: percentage taken off the price. */
+		echo '<span class="badge"><bdi aria-hidden="true">-' . absint( $off ) . '%</bdi><span class="screen-reader-text">' . esc_html( sprintf( __( '%d%% הנחה', 'frish-theme' ), $off ) ) . '</span></span>';
+	} else {
+		echo '<span class="badge">' . esc_html__( 'מבצע', 'frish-theme' ) . '</span>';
+	}
 }
 
 /**
@@ -217,7 +316,7 @@ function frish_product_wish(): void {
 }
 
 /**
- * SKU and categories, and whatever plugins add beside them.
+ * SKU, and whatever plugins add beside it. The breadcrumb already leads to the categories.
  */
 function frish_product_meta(): void {
 	global $product;
@@ -227,30 +326,35 @@ function frish_product_meta(): void {
 	if ( wc_product_sku_enabled() && ( '' !== $sku || $product->is_type( 'variable' ) ) ) {
 		echo '<p class="sku_wrapper"' . ( '' === $sku ? ' hidden' : '' ) . '>' . esc_html__( 'מק"ט:', 'frish-theme' ) . ' <span class="sku">' . esc_html( $sku ) . '</span></p>';
 	}
-	echo wp_kses_post( wc_get_product_category_list( $product->get_id(), ', ', '<p>' . esc_html__( 'קטגוריות:', 'frish-theme' ) . ' ', '</p>' ) );
 	do_action( 'woocommerce_product_meta_end' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce hook.
 	echo '</div>';
 }
 
 /**
- * Description, attributes and whatever plugins add to WooCommerce's tabs, as sections that open
- * and close without a script.
+ * Description, attributes and whatever plugins add to WooCommerce's tabs. Without a script all of
+ * them are shown, one below the other.
  */
 function frish_product_details(): void {
-	$tabs = (array) apply_filters( 'woocommerce_product_tabs', array() ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce hook.
+	$tabs = array_filter( (array) apply_filters( 'woocommerce_product_tabs', array() ), static fn( $tab ) => ! empty( $tab['callback'] ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce hook.
 	if ( ! $tabs ) {
 		return;
 	}
-	echo '<div class="details">';
-	$first = true;
+	$first = array_key_first( $tabs );
+	echo '<div class="tabs" data-tabs><div class="tabs__list" role="tablist" aria-label="' . esc_attr__( 'פרטי המוצר', 'frish-theme' ) . '">';
 	foreach ( $tabs as $key => $tab ) {
-		if ( empty( $tab['callback'] ) ) {
-			continue;
-		}
-		echo '<details class="details__item details__item--' . esc_attr( $key ) . '"' . ( $first ? ' open' : '' ) . '><summary><h2>' . esc_html( wp_strip_all_tags( $tab['title'] ) ) . '</h2></summary><div class="details__body entry">';
+		printf(
+			'<button type="button" class="tabs__tab" role="tab" id="tab-title-%1$s" aria-controls="tab-%1$s" aria-selected="%2$s"%3$s>%4$s</button>',
+			esc_attr( $key ),
+			$key === $first ? 'true' : 'false',
+			$key === $first ? '' : ' tabindex="-1"',
+			esc_html( wp_strip_all_tags( $tab['title'] ) )
+		);
+	}
+	echo '</div>';
+	foreach ( $tabs as $key => $tab ) {
+		printf( '<div class="tabs__panel tabs__panel--%1$s entry%2$s" role="tabpanel" id="tab-%1$s" aria-labelledby="tab-title-%1$s" tabindex="0"><h2 class="screen-reader-text">%3$s</h2>', esc_attr( $key ), $key === $first ? ' is-open' : '', esc_html( wp_strip_all_tags( $tab['title'] ) ) );
 		call_user_func( $tab['callback'], $key, $tab );
-		echo '</div></details>';
-		$first = false;
+		echo '</div>';
 	}
 	echo '</div>';
 }
@@ -286,7 +390,7 @@ function frish_related_products(): void {
 		return;
 	}
 	echo '<section class="row" data-carousel>';
-	frish_section_heading( __( 'מוצרים קשורים', 'frish-theme' ), __( 'קשורים', 'frish-theme' ) );
+	frish_section_heading( __( 'מוצרים שיכולים לעניין אותך', 'frish-theme' ), __( 'מוצרים שיכולים לעניין אותך', 'frish-theme' ) );
 	echo '<ul class="row__track" data-track>';
 	foreach ( $products as $related ) {
 		echo '<li>';
@@ -295,6 +399,7 @@ function frish_related_products(): void {
 	}
 	echo '</ul>';
 	frish_carousel_buttons();
+	frish_pill( wc_get_page_permalink( 'shop' ), __( 'לכל המוצרים', 'frish-theme' ) );
 	echo '</section>';
 }
 

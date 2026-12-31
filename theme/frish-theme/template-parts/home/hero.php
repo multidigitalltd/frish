@@ -13,7 +13,7 @@ if ( ! $frish_items ) {
 }
 $frish_many = count( $frish_items ) > 1;
 ?>
-<section class="hero container"<?php echo $frish_many ? ' data-carousel="loop"' : ''; ?> aria-label="<?php esc_attr_e( 'מבצעים מובילים', 'frish-theme' ); ?>">
+<section class="hero container<?php echo array_filter( array_column( $frish_items, 'image_mobile' ) ) ? ' hero--tall' : ''; ?>"<?php echo $frish_many ? ' data-carousel="loop"' : ''; ?> aria-label="<?php esc_attr_e( 'מבצעים מובילים', 'frish-theme' ); ?>">
 	<ul class="hero__track" data-track>
 		<?php
 		foreach ( $frish_items as $frish_index => $frish_item ) :
@@ -44,5 +44,5 @@ $frish_many = count( $frish_items ) > 1;
 			</li>
 		<?php endforeach; ?>
 	</ul>
-	<?php $frish_many && frish_carousel_buttons( true ); ?>
+	<?php $frish_many && frish_carousel_dots(); ?>
 </section>

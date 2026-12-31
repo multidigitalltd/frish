@@ -1,0 +1,21 @@
+/* Entrance animations and the small growth of links under the pointer. */
+.anim { animation: rise 1.25s both; animation-delay: var(--delay, 0s); }
+.anim--turn { display: block; transform-origin: right bottom; animation-name: turn-in; }
+.anim--slide { animation-name: slide; }
+.anim--side { animation-name: side; }
+.anim--flip-start { animation-name: flip-start; }
+.anim--flip-end { animation-name: flip-end; }
+.anim.is-waiting { opacity: 0; animation: none; }
+[data-a11y~="still"] .anim.is-waiting { opacity: 1; }
+@keyframes rise { from { opacity: 0; transform: translateY(60px); } }
+@keyframes slide { from { opacity: 0; transform: translateY(100%); } }
+@keyframes side { from { opacity: 0; transform: translateX(100px); } }
+@keyframes turn-in { from { opacity: 0; transform: rotate(-90deg); } }
+@keyframes flip-start { from { opacity: 0; transform: perspective(2000px) rotateY(60deg); } }
+@keyframes flip-end { from { opacity: 0; transform: perspective(2000px) rotateY(-60deg); } }
+@media (hover: hover) {
+  .nav-top__link, .cloud, .masthead__phone, .contact-form__submit { transition: scale .3s, color .15s; }
+  :is(.nav-top__link, .cloud, .masthead__phone, .contact-form__submit):hover { scale: 1.1; }
+  .contact-form__submit:hover { scale: 1.04; }
+}
+@media print { .anim { animation: none !important; opacity: 1 !important; } }

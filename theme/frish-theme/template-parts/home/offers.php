@@ -27,10 +27,10 @@ $frish_buttons = array(
 <section class="container" aria-label="<?php esc_attr_e( 'מבצעים לזמן מוגבל', 'frish-theme' ); ?>">
 	<ul class="offers">
 		<?php
-		foreach ( $frish_items as $frish_item ) :
+		foreach ( array_values( $frish_items ) as $frish_index => $frish_item ) :
 			$frish_end = frish_time( $frish_item['to'] );
 			?>
-			<li class="offer offer--<?php echo esc_attr( $frish_item['color'] ); ?>">
+			<li class="offer offer--<?php echo esc_attr( $frish_item['color'] ); ?> anim anim--flip-<?php echo $frish_index % 2 ? 'end' : 'start'; ?>">
 				<div class="offer__text">
 					<h2><?php echo esc_html( $frish_item['title'] ); ?></h2>
 					<p class="offer__about"><?php echo esc_html( $frish_item['text'] ); ?></p>

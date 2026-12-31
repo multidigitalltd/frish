@@ -51,7 +51,7 @@ const admin = await open(1300, 900);
 await admin.goto(`${base}/wp-login.php`);
 await admin.fill('#user_login', 'admin');
 await admin.fill('#user_pass', 'admin');
-await admin.click('#wp-submit');
+await Promise.all([admin.waitForURL(/wp-admin/), admin.click('#wp-submit')]);
 await admin.goto(panelUrl);
 const before = await admin.evaluate(() => JSON.parse(JSON.stringify({ options: window.frishPanel.options, home: window.frishPanel.home })));
 const zone = await admin.evaluate(async () => (await window.wp.apiFetch({ path: '/wp/v2/settings' })).timezone);
@@ -150,7 +150,7 @@ async function panel() {
   await front.goto(base);
   const shown = await front.locator('.offer h2').allTextContents();
   check('offers: only the running ones are shown', shown.length === offers.items.length - 2, shown.join(', '));
-  check('hero: a banner whose time passed is gone', (await front.locator('.hero__image').count()) === 2 && (await front.locator('[alt="עבר"]').count()) === 0);
+  check('hero: a banner whose time passed is gone', (await front.locator('.hero__image').count()) === hero.items.length - 1 && (await front.locator('[alt="עבר"]').count()) === 0);
   check('hero: unsafe links are dropped', (await front.locator('a[href^="javascript"]').count()) === 0);
   await front.locator('[data-until]').first().evaluate((clock) => { clock.dataset.until = String(Math.floor(Date.now() / 1000) + 1); });
   await front.waitForTimeout(2500);

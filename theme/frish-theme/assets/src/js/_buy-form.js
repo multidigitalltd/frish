@@ -3,7 +3,7 @@ import quantity from './_quantity.js';
 
 /**
  * The buying form of a product: size and color buttons, the chosen combination, and adding to
- * the cart without leaving the page. If the request fails, the form is sent the ordinary way.
+ * the cart without leaving the page, or on the way to the checkout. If the request fails, the form is sent the ordinary way.
  *
  * @param {HTMLElement} root   Element around the form, the price and the SKU.
  * @param {Function}    onPick Called with the chosen combination, or null when there is none.
@@ -12,6 +12,7 @@ export default function buyForm(root, onPick = () => {}) {
   const form = root.querySelector('form.cart');
   if (!form) return;
   const submit = form.querySelector('.single_add_to_cart_button');
+  const now = form.querySelector('[data-buy-now]');
   const idField = form.querySelector('[name="variation_id"]');
   const selects = [...form.querySelectorAll('select[name^="attribute_"]')];
   const list = JSON.parse(form.dataset.product_variations || '[]') || [];
@@ -54,6 +55,7 @@ export default function buyForm(root, onPick = () => {}) {
       field.max = picked.max_qty;
     }
     submit.disabled = Boolean(picked && !(picked.is_in_stock && picked.is_purchasable));
+    if (now) now.disabled = submit.disabled;
     const sku = root.querySelector('.sku');
     if (sku) {
       sku.dataset.own = sku.dataset.own === undefined ? sku.textContent : sku.dataset.own;
@@ -103,10 +105,16 @@ export default function buyForm(root, onPick = () => {}) {
     // A combination that fits any value has to be sent with the values, as the form does.
     if (picked && Object.values(picked.attributes).some((value) => !value)) return;
     event.preventDefault();
-    submit.setAttribute('aria-busy', 'true');
+    const button = event.submitter === now && now ? now : submit;
+    if (button.hasAttribute('aria-busy')) return;
+    button.setAttribute('aria-busy', 'true');
     const count = form.querySelector('input.qty');
     try {
       await addToCart(picked ? picked.variation_id : Number(submit.value), count ? Number(count.value) || 1 : 1, extras.filter((extra) => extra.checked).map((extra) => Number(extra.value)));
+      if (button === now) {
+        window.location.assign(now.dataset.buyNow);
+        return;
+      }
       extras.forEach((extra) => { extra.checked = false; });
       message.textContent = '';
       document.dispatchEvent(new CustomEvent('frish:open-cart', { detail: 'המוצר נוסף לסל' }));
@@ -119,9 +127,10 @@ export default function buyForm(root, onPick = () => {}) {
         hidden.name = 'add-to-cart';
         hidden.value = form.dataset.product_id || submit.value;
         form.append(hidden);
+        if (button === now) form.action = now.formAction;
         form.submit();
       }
     }
-    submit.removeAttribute('aria-busy');
+    button.removeAttribute('aria-busy');
   });
 }

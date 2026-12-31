@@ -195,8 +195,9 @@ function frish_brands( int $count ): array {
  *
  * @param string $title  Heading.
  * @param string $accent Words of it in the accent color.
+ * @param string $tag    h1 or h2.
  */
-function frish_section_heading( string $title, string $accent = '' ): void {
+function frish_section_heading( string $title, string $accent = '', string $tag = 'h2' ): void {
 	if ( '' === $title ) {
 		return;
 	}
@@ -204,9 +205,9 @@ function frish_section_heading( string $title, string $accent = '' ): void {
 	if ( '' !== $accent ) {
 		$html = str_replace( esc_html( $accent ), '<span class="accent">' . esc_html( $accent ) . '</span>', $html );
 	}
-	echo '<h2 class="section-title"><span>' . $html . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
+	echo '<' . tag_escape( $tag ) . ' class="section-title"><span>' . $html . '</span><span class="anim anim--turn">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
 	frish_icon( 'love', 27 );
-	echo '</h2>';
+	echo '</span></' . tag_escape( $tag ) . '>';
 }
 
 /**
@@ -221,7 +222,7 @@ function frish_pill( string $url, string $text, string $color = 'sand', string $
 	if ( '' === $url || '' === $text ) {
 		return;
 	}
-	printf( '<a class="pill pill--%s" href="%s"><span class="pill__text">%s', esc_attr( $color ), esc_url( frish_url( $url ) ), esc_html( $text ) );
+	printf( '<a class="pill pill--%s anim anim--slide" href="%s"><span class="pill__text">%s', esc_attr( $color ), esc_url( frish_url( $url ) ), esc_html( $text ) );
 	if ( '' !== $detail ) {
 		echo '<span class="screen-reader-text">: ' . esc_html( $detail ) . '</span>';
 	}
@@ -254,23 +255,26 @@ function frish_image( int $id, string $class_name, string $sizes, string $alt = 
 }
 
 /**
+ * Print a row of dots, which the script fills, for a carousel that moves by itself, and the
+ * button that stops it.
+ */
+function frish_carousel_dots(): void {
+	printf( '<div class="dots"><button type="button" class="dots__play" data-play aria-label="%s" hidden>', esc_attr__( 'עצירת ההחלפה', 'frish-theme' ) );
+	frish_icon( 'pause', 16 );
+	frish_icon( 'play', 16 );
+	echo '</button><div class="dots__list" data-dots></div></div>';
+}
+
+/**
  * Print the previous and next buttons of a carousel. They stay hidden until the script finds
  * that there is something to scroll.
- *
- * @param bool $plays Whether it moves by itself, and needs a button that stops it.
  */
-function frish_carousel_buttons( bool $plays = false ): void {
+function frish_carousel_buttons(): void {
 	$buttons = array(
 		'prev' => array( __( 'הקודם', 'frish-theme' ), 'next' ),
 		'next' => array( __( 'הבא', 'frish-theme' ), 'next' ),
 	);
 	echo '<div class="carousel__buttons">';
-	if ( $plays ) {
-		printf( '<button type="button" class="carousel__button carousel__button--play" data-play aria-label="%s" hidden>', esc_attr__( 'עצירת ההחלפה', 'frish-theme' ) );
-		frish_icon( 'pause', 18 );
-		frish_icon( 'play', 18 );
-		echo '</button>';
-	}
 	foreach ( $buttons as $name => list( $label, $icon ) ) {
 		printf( '<button type="button" class="carousel__button carousel__button--%1$s" data-%1$s aria-label="%2$s" hidden>', esc_attr( $name ), esc_attr( $label ) );
 		frish_icon( $icon, 22 );

@@ -1,24 +1,36 @@
+@import "_title.css";
+
 /* A row of products that scrolls sideways. */
-.section-title { display: flex; align-items: flex-start; margin: 0 0 24px; font: 400 3.5rem/1.15 var(--font-hand); }
-.section-title .icon { width: 27px; margin: 2px 4px 0; color: var(--blue); }
-.accent { color: var(--rose); }
-.row__track { gap: 24px; }
-.row__track > li { width: calc((100% - 72px) / 4); }
+.row__track { gap: 20px; margin: -8px; padding: 8px; scroll-padding: 8px; }
+.row__track > li { width: calc((100% - 60px) / 4); }
 .row > .carousel__buttons .carousel__button { top: 220px; }
 .row .carousel__button--prev { inset-inline-start: -26px; }
 .row .carousel__button--next { inset-inline-end: -26px; }
+a.pill { display: flex; justify-content: center; width: fit-content; margin: 32px auto 0; color: var(--black); font-size: 1.375rem; text-decoration: none; }
+.pill__text, .pill__arrow { display: grid; place-items: center; min-height: 60px; border-radius: 60px; background: var(--sand); }
+.pill__text { padding: 4px 30px; }
+.pill__arrow { width: 60px; }
+/* The two halves come together under the pointer. */
+.pill > * { transition: border-radius .3s; }
+.pill:hover .pill__text { border-radius: 0 30px 30px 0; }
+.pill:hover .pill__arrow { border-radius: 30px 0 0 30px; }
+.pill--blue > * { background: var(--blue); }
+.pill--rose > * { background: var(--rose); }
+
 @media (max-width: 1399px) {
   .row .carousel__button { background: var(--cream); }
   .row .carousel__button--prev { inset-inline-start: 4px; }
   .row .carousel__button--next { inset-inline-end: 4px; }
 }
 @media (max-width: 1100px) {
-  .row__track > li { width: calc((100% - 48px) / 3); }
+  .row__track > li { width: calc((100% - 40px) / 3); }
 }
 @media (max-width: 767px) {
-  .section-title { margin-bottom: 18px; font-size: 2.5rem; }
-  .row__track { gap: 14px; }
-  .row__track > li { width: 46%; }
+  .pill { margin-top: 24px; font-size: 1.125rem; }
+  .pill__text, .pill__arrow { min-height: 52px; }
+  .pill__arrow { width: 52px; }
+  .row__track { gap: 8px; }
+  .row__track > li { width: calc((100% - 8px) / 2); }
   /* Swiped on a phone, where the buttons would cover the products. */
   .row .carousel__button { display: none; }
 }

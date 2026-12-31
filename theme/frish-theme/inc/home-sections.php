@@ -237,6 +237,14 @@ function frish_section_types(): array {
 					'fields' => array(
 						'title' => array_merge( $title, array( 'label' => __( 'שם', 'frish-theme' ) ) ),
 						'text'  => $text,
+						'stars' => array(
+							'type'    => 'number',
+							'label'   => __( 'כוכבים', 'frish-theme' ),
+							'min'     => 1,
+							'max'     => 5,
+							'default' => 5,
+						),
+						'when'  => array_merge( $title, array( 'label' => __( 'מתי נכתב (לא חובה)', 'frish-theme' ) ) ),
 						'image' => array_merge( $image, array( 'label' => __( 'תמונת פרופיל (לא חובה)', 'frish-theme' ) ) ),
 						'url'   => array_merge( $url, array( 'label' => __( 'קישור להמלצה בגוגל (לא חובה)', 'frish-theme' ) ) ),
 					),
@@ -271,13 +279,24 @@ function frish_section_types(): array {
 }
 
 /**
+ * The image that a path in the uploads folder belongs to, also after it was converted to WebP.
+ *
+ * @param string $path Such as "2025/11/picture.jpg".
+ */
+function frish_image_at( string $path ): int {
+	$url = wp_get_upload_dir()['baseurl'] . '/' . $path;
+	$id  = attachment_url_to_postid( $url );
+	return $id ? $id : attachment_url_to_postid( preg_replace( '/\.\w+$/', '.webp', $url ) );
+}
+
+/**
  * The homepage before it is edited: the content of the former Elementor page, without its filler
- * text. Sections whose old content was no longer true are there, and switched off.
+ * text.
  *
  * @return array<int, array<string, mixed>>
  */
 function frish_default_sections(): array {
-	$image    = static fn( $path ) => attachment_url_to_postid( wp_get_upload_dir()['baseurl'] . '/' . $path );
+	$image    = 'frish_image_at';
 	$category = static function ( $slug, $taxonomy = 'product_cat' ) {
 		$term = taxonomy_exists( $taxonomy ) ? get_term_by( 'slug', $slug, $taxonomy ) : false;
 		return $term ? $term->term_id : 0;
@@ -310,6 +329,8 @@ function frish_default_sections(): array {
 					'alt'   => __( 'סלקל CLOUD G מתנה (בשווי 1,699 ש"ח) בקניית עגלת Cybex: Priam 4, Mios 3, Gazelle S2, Melio', 'frish-theme' ),
 					'url'   => $link( 'סייבקס', 'product_brand' ),
 				),
+				array( 'image' => $image( '2025/11/shutterstock_2390884785-21.jpg' ) ),
+				array( 'image' => $image( '2023/06/w-bcs-slide-2-opt.jpg' ) ),
 			),
 		),
 		array(
@@ -341,17 +362,16 @@ function frish_default_sections(): array {
 			'url'    => get_page_by_path( 'about-us' ) ? '/about-us/' : '',
 		),
 		array(
-			'type'    => 'club',
-			'enabled' => false,
-			'title'   => __( 'הצטרפו למועדון', 'frish-theme' ),
-			'text'    => __( 'ותהנו מהטבות בלעדיות', 'frish-theme' ),
-			'image'   => $image( '2025/11/shutterstock_2390884785-19-1.jpg' ),
-			'button'  => __( 'להצטרפות', 'frish-theme' ),
+			'type'   => 'club',
+			'title'  => __( 'הצטרפו למועדון', 'frish-theme' ),
+			'text'   => __( 'ותהנו מהטבות בלעדיות', 'frish-theme' ),
+			'image'  => $image( '2025/11/shutterstock_2390884785-19-1.jpg' ),
+			'button' => __( 'להצטרפות', 'frish-theme' ),
+			'url'    => '/my-account/',
 		),
 		array(
-			'type'    => 'offers',
-			'enabled' => false,
-			'items'   => array(
+			'type'  => 'offers',
+			'items' => array(
 				$offer( __( '15% הנחה', 'frish-theme' ), __( 'על כיסאות אוכל', 'frish-theme' ), '2025/11/image-removebg-preview-32-3-2.png', 'rose', 'כסאות-אוכל' ),
 				$offer( __( '25% הנחה', 'frish-theme' ), __( 'במחלקת הטקסטיל', 'frish-theme' ), '2025/11/image-removebg-preview-32-2.png', 'blush', 'baby-clothes' ),
 				$offer( __( '20% הנחה', 'frish-theme' ), __( 'במחלקת הביגוד', 'frish-theme' ), '2025/11/image-removebg-preview-32-4.png', 'blue', 'ביגוד-לתינוק' ),
@@ -359,10 +379,10 @@ function frish_default_sections(): array {
 			),
 		),
 		array(
-			'type'    => 'reviews',
-			'enabled' => false,
-			'title'   => __( 'לקוחות ממליצים', 'frish-theme' ),
-			'accent'  => __( 'ממליצים', 'frish-theme' ),
+			'type'   => 'reviews',
+			'title'  => __( 'לקוחות ממליצים', 'frish-theme' ),
+			'accent' => __( 'ממליצים', 'frish-theme' ),
+			'items'  => function_exists( 'frish_google_reviews' ) ? frish_google_reviews() : array(),
 		),
 		array(
 			'type'  => 'benefits',

@@ -141,13 +141,18 @@ function frish_free_shipping_bar(): void {
 add_action( 'woocommerce_before_cart_totals', 'frish_free_shipping_bar', 5 );
 
 /**
- * Print the empty frame. The cart and the checkout show the cart itself.
+ * Print a button that floats above the page, and the empty frame it opens. The cart and the checkout show the cart itself.
  */
 function frish_drawer_frame(): void {
 	if ( is_cart() || is_checkout() ) {
 		return;
 	}
 	?>
+	<aside class="float" aria-label="<?php esc_attr_e( 'סל הקניות', 'frish-theme' ); ?>"><a class="float-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>" data-open-cart>
+		<?php frish_icon( 'basket', 26 ); ?>
+		<span class="screen-reader-text"><?php esc_html_e( 'סל הקניות, מספר המוצרים:', 'frish-theme' ); ?></span>
+		<span class="float-cart__count" data-cart-count data-zero>0</span>
+	</a></aside>
 	<dialog class="drawer" aria-labelledby="drawer-title" data-drawer="<?php echo esc_url( WC_AJAX::get_endpoint( 'frish_cart' ) ); ?>" data-failed="<?php esc_attr_e( 'לא התקבלה תשובה. אפשר לנסות שוב, או לעבור לעמוד הסל.', 'frish-theme' ); ?>">
 		<div class="drawer__head">
 			<h2 class="drawer__title" id="drawer-title" tabindex="-1"><?php esc_html_e( 'סל הקניות', 'frish-theme' ); ?></h2>
