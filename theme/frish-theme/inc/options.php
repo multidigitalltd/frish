@@ -10,6 +10,9 @@ defined( 'ABSPATH' ) || exit;
 
 const FRISH_OPTIONS = 'frish_options';
 
+// Who may change the settings and the homepage. Shop managers do too, without being site admins.
+const FRISH_PANEL_CAP = 'edit_others_pages';
+
 /**
  * Fields of the general settings.
  *
@@ -77,6 +80,23 @@ function frish_option_fields(): array {
 function frish_option( string $key ): string {
 	$saved = (array) get_option( FRISH_OPTIONS, array() );
 	return (string) ( $saved[ $key ] ?? frish_option_fields()[ $key ]['default'] ?? '' );
+}
+
+/**
+ * Save the general settings, the homepage or both, and clear the page cache.
+ *
+ * @param array<string, mixed>|null             $options Clean settings, or null to leave them.
+ * @param array<int, array<string, mixed>>|null $home    Clean homepage sections, or null to leave them.
+ */
+function frish_save_site( ?array $options, ?array $home ): void {
+	if ( null !== $options ) {
+		update_option( FRISH_OPTIONS, $options );
+	}
+	if ( null !== $home ) {
+		update_option( FRISH_HOME, $home, false );
+	}
+	// The header and the footer are on every page.
+	do_action( 'litespeed_purge_all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own action.
 }
 
 /**

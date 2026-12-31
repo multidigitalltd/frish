@@ -27,6 +27,8 @@ require FRISH_DIR . '/inc/menus.php';
 require FRISH_DIR . '/inc/contact.php';
 require FRISH_DIR . '/inc/accessibility.php';
 require FRISH_DIR . '/inc/integrations.php';
+require FRISH_DIR . '/inc/class-agent-screen.php';
+require FRISH_DIR . '/inc/agent.php';
 
 if ( class_exists( 'WooCommerce' ) ) {
 	require FRISH_DIR . '/inc/woocommerce.php';
