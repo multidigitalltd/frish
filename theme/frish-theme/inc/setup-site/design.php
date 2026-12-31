@@ -2,7 +2,7 @@
 /**
  * Bring over parts of the old design that sites set up with an earlier version of the theme lack:
  * homepage sections that were switched off, customer reviews, and the pictures of the about and
- * contact pages. Runs once, by itself.
+ * contact pages. Runs once, by itself, without anyone entering the admin.
  *
  * @package Frish
  */
@@ -23,10 +23,12 @@ function frish_google_reviews(): array {
 	}
 	$rows = $wpdb->get_results( "SELECT * FROM {$table} WHERE rating >= 4 AND text <> '' ORDER BY time DESC LIMIT 12", ARRAY_A );
 	// phpcs:enable
+	// Without characters that the options table cannot hold, or nothing at all would be saved.
+	$plain = static fn( $text ) => (string) $wpdb->strip_invalid_text_for_column( $wpdb->options, 'option_value', wp_strip_all_tags( $text ) );
 	return array_map(
 		static fn( $row ) => array(
-			'title' => wp_strip_all_tags( $row['author_name'] ?? '' ),
-			'text'  => wp_strip_all_tags( $row['text'] ),
+			'title' => $plain( $row['author_name'] ?? '' ),
+			'text'  => $plain( $row['text'] ),
 			'stars' => (int) $row['rating'],
 			'when'  => empty( $row['time'] ) ? '' : wp_date( 'F Y', (int) $row['time'] ),
 			'url'   => $row['author_url'] ?? '',
@@ -100,20 +102,19 @@ function frish_import_page_images(): void {
 }
 
 /**
- * Run each part once. The pages wait until they were moved to plain content.
+ * Run each part once, on the first visit to any page. Adding the option also keeps a second visit at
+ * the same moment out. The pages wait until they were moved to plain content.
  */
 function frish_import_design(): void {
-	if ( ! class_exists( 'WooCommerce' ) || ! current_user_can( 'manage_options' ) ) {
-		return;
-	}
-	if ( ! get_option( 'frish_sections_imported' ) ) {
-		update_option( 'frish_sections_imported', 1 );
+	if ( ! get_option( 'frish_sections_ready' ) && add_option( 'frish_sections_ready', 1 ) ) {
 		frish_import_sections();
 	}
+	if ( get_option( 'frish_page_images_imported' ) ) {
+		return;
+	}
 	$about = get_page_by_path( 'about-us' );
-	if ( $about && ! get_post_meta( $about->ID, '_elementor_edit_mode', true ) && ! get_option( 'frish_page_images_imported' ) ) {
-		update_option( 'frish_page_images_imported', 1 );
+	if ( $about && ! get_post_meta( $about->ID, '_elementor_edit_mode', true ) && add_option( 'frish_page_images_imported', 1 ) ) {
 		frish_import_page_images();
 	}
 }
-add_action( 'admin_init', 'frish_import_design' );
+add_action( 'wp_loaded', 'frish_import_design' );

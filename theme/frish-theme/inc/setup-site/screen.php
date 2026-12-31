@@ -22,7 +22,6 @@ if ( function_exists( 'frish_cats_plan' ) || function_exists( 'frish_content_sam
 require __DIR__ . '/categories.php';
 require __DIR__ . '/content.php';
 require __DIR__ . '/addons.php';
-require __DIR__ . '/design.php';
 
 // Option: empty before the setup, then what it found and what was there before the menus.
 const FRISH_SETUP = 'frish_setup';

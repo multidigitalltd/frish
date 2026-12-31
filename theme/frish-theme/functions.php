@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'FRISH_VERSION', '0.10.0' );
+define( 'FRISH_VERSION', '0.10.1' );
 define( 'FRISH_DIR', get_template_directory() );
 define( 'FRISH_URI', get_template_directory_uri() );
 
@@ -45,6 +45,11 @@ if ( class_exists( 'WooCommerce' ) ) {
 	if ( ! function_exists( 'frish_redirect_category' ) ) {
 		require FRISH_DIR . '/inc/redirects.php';
 	}
+}
+
+// Once, on the first visit after an update. It goes with the folder of the site setup.
+if ( class_exists( 'WooCommerce' ) && is_readable( FRISH_DIR . '/inc/setup-site/design.php' ) ) {
+	require FRISH_DIR . '/inc/setup-site/design.php';
 }
 
 if ( is_admin() ) {
